@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomenclatura y equivalencias de microcontroladores Arm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: una columna de trabajo. Entrada y bloques arriba, explicación junto al constructor, referencia al final. */
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --ink:#0b1b33; --muted:#566377; --line:#d3dae4; --accent:#0b5fc7;
+  --warn-bg:#fff4d6; --warn-line:#d9a41c; --bad:#b3261e;
+  --s1:#566377; --s2:#0b5fc7; --s3:#7a3fd1; --s4:#0e8a7d; --s5:#c2570c; --s6:#b3265d; --s7:#8a6700; --s8:#3b7d1e;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --sans:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --on-accent:#ffffff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1524; --panel:#14213a; --ink:#e7edf7; --muted:#9db0c9; --line:#273a5c; --accent:#5aa9ff;
+    --warn-bg:#2f2810; --warn-line:#b38b1a; --bad:#ff8a80;
+    --s1:#9aa8ba; --s2:#5aa9ff; --s3:#b794f6; --s4:#3fcfbf; --s5:#ff9a52; --s6:#ff6fa3; --s7:#f2c542; --s8:#8fd25e;
+    --on-accent:#06172e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1524; --panel:#14213a; --ink:#e7edf7; --muted:#9db0c9; --line:#273a5c; --accent:#5aa9ff;
+  --warn-bg:#2f2810; --warn-line:#b38b1a; --bad:#ff8a80;
+  --s1:#9aa8ba; --s2:#5aa9ff; --s3:#b794f6; --s4:#3fcfbf; --s5:#ff9a52; --s6:#ff6fa3; --s7:#f2c542; --s8:#8fd25e;
+  --on-accent:#06172e;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:2rem;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.1rem;margin:0 0 10px;text-wrap:balance}
+p{margin:0}
+.sub{color:var(--muted);margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+[hidden]{display:none!important}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{background:transparent;border:0;padding:8px 18px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left}
+.seg .b{font-weight:600;font-size:1rem;color:inherit}
+.seg .s{font-size:.7rem;opacity:.8}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.field-label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=search],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+#pnInput{font-family:var(--mono);font-size:1.2rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.row > .grow{flex:1 1 280px;min-width:0}
+.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:9px 14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.chips .lead{font-size:.85rem;color:var(--muted)}
+.chip-btn{font-family:var(--mono);font-size:.82rem;background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.chip-btn:hover{border-color:var(--accent);color:var(--accent)}
+.status{margin-top:12px;font-size:.9rem;color:var(--muted)}
+.status.err{color:var(--bad);font-weight:600}
+.status.warn{color:var(--s7);font-weight:600}
+#pn{display:flex;flex-wrap:wrap;gap:6px}
+.pnrow{margin-top:18px}
+.hero{border-top:4px solid var(--accent)}
+.summary{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.sum{display:inline-flex;gap:6px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:.88rem}
+.sum span{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.sum b{font-weight:600}
+.blk{--c:var(--s1);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;padding:8px 10px 6px;cursor:pointer;
+  background:color-mix(in srgb,var(--c) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 40%,var(--panel));border-bottom:4px solid var(--c);border-radius:6px}
+.blk .code{font-family:var(--mono);font-weight:600;font-size:clamp(1.15rem,4.2vw,1.9rem);line-height:1.1}
+.blk .lab{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.blk.bad{outline:2px dashed var(--bad);outline-offset:1px}
+.blk.missing{opacity:.55;border-style:dashed}
+.blk.warn{outline:2px dashed var(--s7);outline-offset:1px}
+.blk.hl,.blk:hover{background:color-mix(in srgb,var(--c) 30%,var(--panel))}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){h1{font-size:1.6rem}.panel{padding:12px}.blk{min-width:44px;padding:6px 7px 5px}.build{grid-template-columns:minmax(0,1fr)}.seg button{padding:6px 12px}}
+#explain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#explain li{--c:var(--s1);border-left:5px solid var(--c);background:var(--bg);border-radius:0 8px 8px 0;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+#explain li.hl{background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+#explain .rowhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#explain .chip{font-family:var(--mono);font-weight:600;background:color-mix(in srgb,var(--c) 18%,var(--panel));border:1px solid var(--c);border-radius:4px;padding:0 6px}
+#explain .rl{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+#explain p{font-size:.92rem;color:var(--muted)}
+#explain li.bad .rowhead strong{color:var(--bad)}
+#explain li.warn .rowhead strong{color:var(--s7)}
+.build{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.build .full{grid-column:1 / -1}
+.pair{display:flex;gap:8px}
+.pair select{flex:1 1 auto;min-width:0}
+.pair input{flex:0 0 96px;width:96px}
+.build .out{font-family:var(--mono);font-weight:600;font-size:1.05rem;word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:8px 10px}
+#warns{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#warns li{border-radius:8px;padding:9px 12px;border:1px solid var(--line);background:var(--bg);font-size:.93rem}
+#warns li.pcb{background:var(--warn-bg);border-color:var(--warn-line)}
+#warns b{font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;font-weight:500;color:var(--muted)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.filters input{max-width:280px}
+.scroll{overflow:auto;max-height:560px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--panel);z-index:1;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 55%,var(--panel))}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+td.k{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.use{background:transparent;border:1px solid var(--line);border-radius:5px;padding:2px 8px;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.use:hover{border-color:var(--accent);color:var(--accent)}
+.note{font-size:.9rem;color:var(--muted);margin-top:10px}
+.tips{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
+footer{font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.blk,.use,.chip-btn{transition:background .12s,border-color .12s}}
+.seg button{flex:1 1 auto}
+.lvl{display:inline-block;font-size:.72rem;font-weight:600;border-radius:999px;padding:1px 9px;border:1px solid var(--line);white-space:nowrap}
+.lvl.good{background:color-mix(in srgb,var(--s4) 18%,var(--panel));border-color:var(--s4)}
+.lvl.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.lvl.bad{background:color-mix(in srgb,var(--bad) 14%,var(--panel));border-color:var(--bad)}
+.lvl.mute{color:var(--muted)}
+#equivs,.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#equivs li,.checks li{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 12px;font-size:.92rem}
+#equivs p,.rel p{color:var(--muted);margin-top:3px}
+.eqhead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.eqact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.85rem}
+a{color:var(--accent)}
+.eq-empty{color:var(--muted)}
+.verdict{border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);margin:14px 0 10px}
+.verdict b{font-size:1.1rem}
+.verdict.good{background:color-mix(in srgb,var(--s4) 16%,var(--panel));border-color:var(--s4)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.verdict.bad{background:color-mix(in srgb,var(--bad) 12%,var(--panel));border-color:var(--bad)}
+.verdict.mute{background:var(--bg)}
+.scroll.short{max-height:none}
+.checks{margin-top:10px}
+.checks li.bad{border-color:var(--bad)}.checks li.warn{border-color:var(--warn-line)}
+.rel{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.cmpgrid{grid-template-columns:minmax(0,1fr)}}
+.cmpgrid input{font-family:var(--mono);text-transform:uppercase;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>Nomenclatura y equivalencias: STM32 y alternativas</h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <div class="seg" id="seg" role="group" aria-label="Fabricante"></div>
+  </header>
+
+  <section class="panel hero" aria-label="Decodificador">
+    <div class="row">
+      <div class="grow">
+        <label class="field-label" for="pnInput">Número de parte</label>
+        <input type="text" id="pnInput" value="STM32G071CBT3TR" autocomplete="off" spellcheck="false" maxlength="30">
+      </div>
+      <button type="button" class="btn" id="copyBtn">Copiar</button>
+      <button type="button" class="btn ghost" id="resetBtn">Restablecer</button>
+    </div>
+    <div class="chips" id="examples"></div>
+    <div id="pn" class="pnrow"></div>
+    <div class="summary" id="summary" aria-label="Resumen del código"></div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="Significado de cada bloque">
+      <h2>Qué significa cada bloque</h2>
+      <ol id="explain"></ol>
+    </section>
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <section class="panel" aria-label="Constructor">
+        <h2>Constructor</h2>
+        <div class="build">
+          <div id="wFam" class="full"><label class="field-label" for="bFam">Familia</label><select id="bFam"></select></div>
+          <div id="wSub" class="full"><label class="field-label" for="bSubSel">Subserie</label><div class="pair"><select id="bSubSel"></select><input type="text" id="bSub" maxlength="2" aria-label="Subserie escrita a mano (2 caracteres)" autocomplete="off" spellcheck="false"></div></div>
+          <div id="wFamT" class="full" hidden><label class="field-label" for="bFamSel">Familia y serie</label><div class="pair"><select id="bFamSel"></select><input type="text" id="bFamT" maxlength="5" aria-label="Serie escrita a mano (4 o 5 caracteres, ej. F103)" autocomplete="off" spellcheck="false"></div></div>
+          <div><label class="field-label" for="bPin">Pines</label><select id="bPin"></select></div>
+          <div><label class="field-label" for="bFlash">Flash</label><select id="bFlash"></select></div>
+          <div><label class="field-label" for="bPkg">Encapsulado</label><select id="bPkg"></select></div>
+          <div><label class="field-label" for="bTemp">Temperatura</label><select id="bTemp"></select></div>
+          <div><label class="field-label" for="bOpt">Opción</label><select id="bOpt"></select></div>
+          <div><label class="field-label" for="bPack">Empaque</label><select id="bPack"></select></div>
+          <div class="full"><span class="field-label">Resultado</span><div class="out" id="bOut"></div></div>
+        </div>
+        <p class="note" id="subNote"></p>
+      </section>
+      <section class="panel" aria-label="Avisos para este código">
+        <h2>Avisos para este código</h2>
+        <ul id="warns"></ul>
+      </section>
+      <section class="panel" aria-label="Equivalentes de esta serie">
+        <h2>Equivalentes de esta serie</h2>
+        <ul id="equivs"></ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" id="cmpPanel" aria-label="Comparador de equivalencias">
+    <h2>Comparador: ¿son equivalentes estos dos códigos?</h2>
+    <div class="cmpgrid">
+      <div><label class="field-label" for="cmpA">Referencia</label><input type="text" id="cmpA" autocomplete="off" spellcheck="false" maxlength="30"></div>
+      <div><label class="field-label" for="cmpB">Alternativa</label><input type="text" id="cmpB" autocomplete="off" spellcheck="false" maxlength="30"></div>
+    </div>
+    <div class="chips" id="cmpEx"></div>
+    <div id="cmpOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-label="Referencia">
+    <h2>Tablas de referencia</h2>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="panel" role="tabpanel"></div>
+    <p class="note" id="refNote"></p>
+  </section>
+
+  <section class="panel" aria-label="Consejos">
+    <h2>Consejos al seleccionar y comprar</h2>
+    <ol class="tips" id="tips"></ol>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =================== FABRICANTES =================== */
+const VEND = {
+  stm32:{name:'STM32', prefix:'STM32', maker:'STMicroelectronics'},
+  gd32:{name:'GD32', prefix:'GD32', maker:'GigaDevice'},
+  at32:{name:'AT32', prefix:'AT32', maker:'Artery'},
+  apm32:{name:'APM32', prefix:'APM32', maker:'Geehy'},
+  ch32:{name:'CH32', prefix:'CH32', maker:'WCH'},
+  mm32:{name:'MM32', prefix:'MM32', maker:'MindMotion'},
+  fcm32:{name:'FCM32', prefix:'FCM32', maker:'Flashchip'}
+};
+const VORDER = ['stm32','gd32','at32','apm32','ch32','mm32','fcm32'];
+function detectVendor(raw){
+  const s = String(raw).toUpperCase().replace(/[^A-Z0-9+]/g,'');
+  return VORDER.find(k => s.startsWith(VEND[k].prefix)) || null;
+}
+
+/* =================== DATOS STM32 =================== */
+const CATS = ['Alto rendimiento','Uso general','Ultra bajo consumo','Inalámbricos','Microprocesadores (MPU)'];
+const FAM = [
+  ['F2','Cortex-M3',0,'Procesamiento avanzado, Ethernet, USB OTG, procesamiento de audio.'],
+  ['F4','Cortex-M4 con FPU',0,'DSP integrado, interfaces de cámara, pantallas LCD-TFT, memoria externa.'],
+  ['F7','Cortex-M7',0,'Máximo rendimiento con FPU de doble precisión, caché L1, memorias FMC y QSPI.'],
+  ['H5','Cortex-M33',0,'Alto rendimiento con seguridad por hardware TrustZone y aceleración criptográfica.'],
+  ['H7','Cortex-M7 / M7+M4',0,'Monofásica o dual-core, hasta 600 MHz.'],
+  ['N6','Cortex-M55',0,'Incluye NPU (Neural Processing Unit) para Edge AI.'],
+  ['C0','Cortex-M0+',1,'Ultra bajo costo, pensada para reemplazar MCUs de 8 y 16 bits.'],
+  ['F0','Cortex-M0',1,'Familia de entrada tradicional para aplicaciones sensibles al costo.'],
+  ['F1','Cortex-M3',1,'Serie clásica de uso general, muy extendida en la industria.'],
+  ['F3','Cortex-M4 con FPU',1,'Señal mixta: op-amps, comparadores rápidos y timers de alta resolución.'],
+  ['G0','Cortex-M0+',1,'Arquitectura moderna con USB-C Power Delivery y matriz de pines flexible.'],
+  ['G4','Cortex-M4 con FPU',1,'Señal mixta de última generación para control de motores e inversores digitales.'],
+  ['L0','Cortex-M0+',2,'Bajo consumo, con EEPROM integrada en varios modelos.'],
+  ['L1','Cortex-M3',2,'Ultra bajo consumo sobre núcleo Cortex-M3.'],
+  ['L4','Cortex-M4 (L4 / L4+)',2,'Equilibrio entre procesamiento DSP/FPU y modos de bajo consumo.'],
+  ['L5','Cortex-M33',2,'Ultra bajo consumo con seguridad ARM TrustZone.'],
+  ['U0','Cortex-M0+',2,'Nueva generación de consumo reducido para dispositivos portátiles.'],
+  ['U3','Cortex-M33',2,'Eficiencia energética avanzada en 40 nm para IoT y wearables.'],
+  ['U5','Cortex-M33',2,'Eficiencia energética avanzada en 40 nm para IoT y wearables.'],
+  ['WB','Dual-core M4 / M0+',3,'Conectividad multiprotocolo en 2.4 GHz: Bluetooth LE, Zigbee, Thread.'],
+  ['WBA','Cortex-M33',3,'Solución monocanal moderna para Bluetooth 5.4, Matter y Zigbee.'],
+  ['WL','Dual-core M4 / M0+ o M4',3,'Transceptor Sub-GHz para LoRa, FSK, MSK y BPSK.'],
+  ['MP1','Cortex-A + Cortex-M',4,'Ejecuta Linux embebido junto a procesadores de tiempo real.'],
+  ['MP2','Cortex-A + Cortex-M',4,'Ejecuta Linux embebido junto a procesadores de tiempo real.']
+];
+const FAMCODES = FAM.map(f=>f[0]).sort((a,b)=>b.length-a.length);
+const FAMMAP = Object.fromEntries(FAM.map(f=>[f[0],f]));
+
+const REV = ['Revisión u opción','Revisión de silicio, acelerador de hardware específico, temperatura de unión ajustada o diferencia en el paso de pines.',false];
+const PK_TOWER = 'Pines salientes en los 4 lados y sin pad inferior. Ideal para prototipado manual, inspección óptica de la soldadura y resistencia a estrés mecánico y térmico.';
+const STM = {
+  PINS: {J:'8',F:'20',E:'25',G:'28',K:'32',T:'36',S:'44',C:'48 / 49',U:'63',R:'64 / 66',M:'80 / 81',O:'90',V:'100 / 104',Q:'128 / 132',Z:'144',A:'169',I:'176',B:'208',N:'216',X:'240'},
+  PINORDER: 'JFEGKTSCURMOVQZAIBNX'.split(''),
+  FLASH: {'4':'16 KB','6':'32 KB','8':'64 KB',A:'96 KB',B:'128 KB',Z:'192 KB',C:'256 KB',D:'384 KB',E:'512 KB',F:'768 KB',G:'1 MB',H:'1.5 MB',I:'2 MB',J:'4 MB','0':'Sin Flash principal interna'},
+  FLASHNOTE: {A:'En familias específicas.',Z:'En familias específicas, como L0.',J:'Por ejemplo, serie U5.','0':'Por ejemplo, familias H7R/H7S o N6.'},
+  FLASHORDER: '468ABZCDEFGHIJ0'.split(''),
+  PKG: {
+    T:['LQFP','Low-profile Quad Flat Package',PK_TOWER],
+    U:['UFQFPN / VFQFPN','Quad Flat No-Lead','Formato plano y cuadrado con contactos laterales al ras y pad térmico en la base, conectado a GND.'],
+    P:['TSSOP','Thin Shrink Small Outline Package','Rectangular y delgado, con pines salientes en 2 lados. Habitual en integrados de 20 pines.'],
+    M:['SO8N','Small Outline 8-pin','Formato Small Outline estándar de 8 pines.'],
+    Y:['WLCSP','Wafer-Level Chip Scale','Matriz de esferas al tamaño real de la pastilla de silicio. Ocupa muy poco espacio.'],
+    H:['TFBGA / LFBGA','Ball Grid Array','Matriz de esferas sobre sustrato de resina fina.'],
+    I:['UFBGA','Ultra Fine Pitch BGA','BGA de paso ultra fino. Extendido en G0, G4, L4 y F4.'],
+    K:['BGA especial','Ball Grid Array','Variante BGA de alta densidad de pines, en familias como H7 o U5.'],
+    Q:['BGA especial','Ball Grid Array','Variante BGA de alta densidad de pines, en familias como H7 o U5.']
+  },
+  PKGORDER: 'TUPMYHIKQ'.split(''),
+  TEMP: {
+    '6':['−40 a +85 °C','Industrial estándar','Equipos comerciales, electrodomésticos e interiores.'],
+    '7':['−40 a +105 °C','Industrial extendido','Gabinetes cerrados con disipación limitada.'],
+    '3':['−40 a +125 °C','Industrial alto / automotriz ligero','Exteriores, gabinetes sellados y zonas cercanas a motores.'],
+    '8':['Calificación especial','Rango especial','Rangos extendidos de ciertas familias. Consulta el datasheet.']
+  },
+  TEMPORDER: ['6','7','3','8'],
+  OPT: {
+    N:['Pinout alternativo','Reasigna funciones de pines en chips de pocos terminales (por ejemplo STM32G071G8U6N). Habilita puertos USB Type-C PD adicionales o líneas VDDIO2 independientes. No es compatible pin a pin con el modelo sin N.',true],
+    P:['SMPS integrado','El chip incorpora un regulador de conmutación (buck) para la lógica interna (por ejemplo STM32L476RGT6P). Requiere inductor y capacitores externos en la PCB.',true],
+    Q:['SMPS interno en familias modernas','Cambia la distribución de pines de alimentación respecto a la versión LDO en U5, H5, L5 y G4. Requiere ruteo para la red del inductor.',true],
+    S:['Seguridad / SMPS','Variante con seguridad por hardware (Trusted Firmware, Secure Boot) o con esquema de alimentación modificado según la serie.',false],
+    E:REV, A:REV, B:REV, X:REV, Y:REV
+  },
+  OPTORDER: 'NPQSEABXY'.split(''),
+  PACK: [['','Bandeja o tubo'],['TR','Cinta y carrete']]
+};
+
+/* =================== DATOS GD32 =================== */
+const GDFAM = [
+  ['F1x0 (F130, F150, F170, F190)','F150','Cortex-M3','Línea de entrada, 72 MHz.',/^F1[3579]0$/],
+  ['F10x (F101, F103, F105, F107)','F103','Cortex-M3','108 MHz.',/^F10\d$/],
+  ['F2xx (F205, F207)','F205','Cortex-M3','120 MHz.',/^F2\d\d$/],
+  ['F3x0 (F310, F330, F350)','F350','Cortex-M4','Línea de entrada, hasta 108 MHz.',/^F3[135]0$/],
+  ['F30x (F303, F305, F307)','F303','Cortex-M4','120 MHz.',/^F30\d$/],
+  ['F4xx (F403, F405, F407, F427, F450, F470)','F407','Cortex-M4','Hasta 240 MHz.',/^F4\d\d$/],
+  ['F5xx','','Cortex-M33','200 MHz.',/^F5\d\d$/],
+  ['FFPR','FFPR','Cortex-M4','168 MHz, orientada a reconocimiento de huellas.',/^FFPR$/],
+  ['E1x3 (E103)','E103','Cortex-M4','120 MHz.',/^E1\d3$/],
+  ['E232','E232','Cortex-M23','72 MHz, con DAC, ADC y CLA.',/^E232$/],
+  ['E23x (E230, E231, E235)','E230','Cortex-M23','72 MHz.',/^E23\d$/],
+  ['E501','E501','Cortex-M33','100 MHz, con multiplicador y divisor por hardware y DSP.',/^E501$/],
+  ['E502','E502','Cortex-M33','100 MHz.',/^E502$/],
+  ['E251, E252, E511, E512','E251','Según datasheet','Series de aplicación específica de GigaDevice. Núcleo y frecuencia en su datasheet.',/^E(25[12]|51[12])$/],
+  ['M531','M531','Según datasheet','Serie de aplicación específica de GigaDevice. Núcleo y frecuencia en su datasheet.',/^M531$/],
+  ['E5xx (E503, E505, E507, E508)','E503','Cortex-M33','180 MHz.',/^E5\d\d$/],
+  ['EPRT','EPRT','Cortex-M33','180 MHz, con DSP y FPU completos.',/^EPRT$/],
+  ['C1x3','','Cortex-M4','120 MHz.',/^C1\d3$/],
+  ['C2x1 (C231)','C231','Cortex-M23','48 MHz.',/^C2\d1$/],
+  ['G5xx','','Cortex-M33','216 MHz.',/^G5\d\d$/],
+  ['H7xx (H737)','H737','Cortex-M7','600 MHz.',/^H7\d\d$/],
+  ['L23x (L233, L235)','L233','Cortex-M23','64 MHz, bajo consumo.',/^L23\d$/],
+  ['A5xx','','Cortex-M33','Automotriz, 100 MHz.',/^A5\d\d$/],
+  ['A7xx','','Cortex-M7','Automotriz, 160 MHz.',/^A7\d\d$/],
+  ['W515','W515','Cortex-M33','Inalámbrico 2.4 GHz (802.11b/g/n), 180 MHz.',/^W515$/],
+  ['VF103','VF103','RISC-V','108 MHz.',/^VF103$/],
+  ['VW553','VW553','RISC-V','Inalámbrico (Wi-Fi 6 y BLE 5.2), 160 MHz.',/^VW553$/]
+];
+const GD = {
+  PINS: {F:'20',E:'24 / 25',G:'28',K:'32',T:'36',H:'40',C:'48',P:'56',R:'64',M:'80 / 81',V:'100',Q:'128',Z:'144',I:'176',Y:'240'},
+  PINORDER: 'FEGKTHCPRMVQZIY'.split(''),
+  FLASH: {'4':'16 KB','6':'32 KB','8':'64 KB',B:'128 KB',C:'256 KB',D:'384 KB',E:'512 KB',F:'768 KB',G:'1024 KB (1 MB)',I:'2048 KB (2 MB)',K:'3072 KB (3 MB)',M:'3840 / 4096 KB',S:'7680 KB'},
+  FLASHNOTE: {M:'3840 KB en GD32H7xx. 4096 KB en GD32F5xx y GD32VW553.'},
+  FLASHORDER: '468BCDEFGIKMS'.split(''),
+  PKG: {
+    T:['LQFP','Low-profile Quad Flat Package','Pines salientes en los 4 lados. Es el formato más cómodo para prototipos y para inspeccionar la soldadura.'],
+    U:['QFN (paso 0.5 mm)','Quad Flat No-Lead','Sin pines salientes; contactos al ras del encapsulado, paso de 0.5 mm.'],
+    Q:['QFN (paso 0.4 mm)','Quad Flat No-Lead','Igual que el anterior, con paso de 0.4 mm.'],
+    O:['QFN (paso 0.35 mm)','Quad Flat No-Lead','Igual que el anterior, con paso de 0.35 mm.'],
+    P:['TSSOP','Thin Shrink Small Outline Package','Rectangular y delgado, con pines salientes en 2 lados.'],
+    V:['LGA','Land Grid Array','Matriz de pads en la base, sin esferas ni pines.'],
+    Y:['WLCSP','Wafer-Level Chip Scale','Matriz de esferas al tamaño real de la pastilla de silicio.'],
+    H:['BGA','Ball Grid Array','Matriz de esferas. Las letras H, J y K indican BGA.'],
+    J:['BGA','Ball Grid Array','Matriz de esferas. Las letras H, J y K indican BGA.'],
+    K:['BGA','Ball Grid Array','Matriz de esferas. Las letras H, J y K indican BGA.']
+  },
+  PKGORDER: 'TUQOPVYHJK'.split(''),
+  TEMP: {
+    '6':['−40 a +85 °C','Industrial','Rango más común en GD32.'],
+    '7':['−40 a +105 °C','Industrial extendido','Para gabinetes cerrados o ambientes más cálidos.'],
+    '3':['−40 a +125 °C','Alto','Para exteriores y zonas cercanas a motores. Algunas series, como la GD32E502, usan este dígito.']
+  },
+  TEMPORDER: ['6','7','3'],
+  OPT: { P:['Pin VREFP','Expone el pin de referencia VREFP. La tabla consultada lo lista solo para GD32L235.',true] },
+  OPTORDER: ['P'],
+  PACK: [['','Bandeja'],['TR','Cinta y carrete']]
+};
+
+/* =================== DATOS AT32, APM32, CH32, MM32, FCM32 =================== */
+const ATFAM = [
+  ['F403A','F403A','Cortex-M4F','Línea principal a 240 MHz, 256 a 1024 KB de Flash y 224 KB de SRAM.',/^F403A$/],
+  ['F403','F403','Cortex-M4','Serie original de la que Artery documenta la migración a F403A y F413.',/^F403$/],
+  ['F407','F407','Cortex-M4F','240 MHz, 1024 KB de Flash, 224 KB de SRAM, 2 CAN, 8 UART, USB y Ethernet (EMAC).',/^F407$/],
+  ['F413','F413','Cortex-M4F','Línea principal a 200 MHz.',/^F413$/],
+  ['F415','F415','Cortex-M4','150 MHz, 256 KB de Flash, 32 KB de SRAM, OTG, 2 comparadores y CAN.',/^F415$/],
+  ['F421','F421','Cortex-M4','Línea de valor a 120 MHz, 64 KB de Flash y 16 KB de SRAM.',/^F421$/],
+  ['F423','F423','Cortex-M4F','150 MHz, 256 KB de Flash, 48 KB de SRAM, OTG, 2 DAC y 2 CAN.',/^F423$/],
+  ['F425','F425','Cortex-M4','Línea de valor a 96 MHz, 64 KB de Flash y 20 KB de SRAM, con OTG y CAN.',/^F425$/],
+  ['F435 / F437','F435','Cortex-M4F','Pin a pin con F403A y F407 en los mismos encapsulados, pero no compatibles: el GPIO es distinto.',/^F43[57]$/],
+  ['F455','F455','Cortex-M4F','192 MHz.',/^F455$/],
+  ['F406 / F408','','Cortex-M4F','Presentadas en 2026, con PHY USB OTG de alta velocidad opcional.',/^F40[68]$/],
+  ['A403A','A403A','Cortex-M4F','Automotriz (AEC-Q100 grado 2), basada en la F403A.',/^A403A$/],
+  ['WB415','WB415','Cortex-M4','Bluetooth, 150 MHz.',/^WB415$/],
+  ['M412 / M416','','Cortex-M4F','Control de motores.',/^M41[26]$/],
+  ['L021','L021','Cortex-M0+','Bajo consumo; pin a pin con la F421 en los mismos encapsulados.',/^L021$/]
+];
+const AT = {
+  PINS: {F:'20',G:'28',K:'32',C:'48',R:'64',V:'100',Z:'144'},
+  PINORDER: 'FGKCRVZ'.split(''),
+  FLASH: {'4':'16 KB','6':'32 KB','8':'64 KB',B:'128 KB',C:'256 KB',E:'512 KB',G:'1024 KB (1 MB)',M:'4032 KB'},
+  FLASHNOTE: {E:'Según la tabla del AT32F403A: 256 KB de acceso sin espera más 256 KB con espera.',G:'En el AT32F403A: 256 KB sin espera más 768 KB con espera.'},
+  FLASHORDER: '468BCEGM'.split(''),
+  PKG: {
+    T:['LQFP','Low-profile Quad Flat Package','Pines salientes en los 4 lados. Fácil de soldar e inspeccionar.'],
+    U:['QFN','Quad Flat No-Lead','Sin pines salientes, con pad térmico en la base (por ejemplo QFN48 de 6 x 6 mm).'],
+    P:['TSSOP','Thin Shrink Small Outline Package','Rectangular y delgado, con pines salientes en 2 lados.']
+  },
+  PKGORDER: 'TUP'.split(''),
+  TEMP: {
+    '7':['−40 a +105 °C','Industrial extendido','Es el rango publicado para el AT32F403A (LQFP y QFN).'],
+    '3':['−40 a +125 °C','Alto','Rango de −40 a +125 °C según la tabla de nomenclatura consultada.']
+  },
+  TEMPORDER: ['7','3'],
+  OPT: {}, OPTORDER: [],
+  PACK: [['','Sin sufijo']]
+};
+const APMFAM = [
+  ['F103','F103','Cortex-M3','Línea Foundation, 96 MHz.',/^F103$/],
+  ['E103','E103','Cortex-M3','Línea Enhanced, 120 MHz.',/^E103$/],
+  ['F105 / F107','F105','Cortex-M3','Series F1 de conectividad en el catálogo de Geehy.',/^F10[57]$/],
+  ['F402','F402','Cortex-M4','Serie F4 del catálogo de Geehy.',/^F402$/],
+  ['F405 / F407','F407','Cortex-M4','Alto rendimiento.',/^F40[57]$/],
+  ['F411','F411','Cortex-M4','Serie F4 del catálogo de Geehy.',/^F411$/],
+  ['F415 / F417','F417','Según datasheet','Alto rendimiento.',/^F41[57]$/],
+  ['F427','F427','Cortex-M4','Serie F4 del catálogo de Geehy.',/^F427$/],
+  ['F003, F030, F051, F072, F091','F030','Según datasheet','Línea de entrada.',/^F(003|030|051|072|091)$/]
+];
+const APM = {
+  PINS: {F:'20',G:'28',K:'32',T:'36',C:'48',R:'64',V:'100',Z:'144',I:'176'},
+  PINORDER: 'FGKTCRVZI'.split(''),
+  FLASH: {'4':'16 KB','6':'32 KB','8':'64 KB',B:'128 KB',C:'256 KB',D:'384 KB',E:'512 KB',G:'1 MB'},
+  FLASHNOTE: {},
+  FLASHORDER: '468BCDEG'.split(''),
+  PKG: {
+    M:['SOP','Small Outline Package','Encapsulado de dos lados con pines salientes.'],
+    P:['TSSOP','Thin Shrink Small Outline Package','Rectangular y delgado, con pines salientes en 2 lados.'],
+    T:['LQFP','Low-profile Quad Flat Package','Pines salientes en los 4 lados.'],
+    U:['QFN','Quad Flat No-Lead','Sin pines salientes, con pad térmico en la base.']
+  },
+  PKGORDER: 'MPTU'.split(''),
+  TEMP: {
+    '6':['−40 a +85 °C','Industrial estándar','Rango habitual.'],
+    '7':['−40 a +105 °C','Industrial extendido','Para ambientes más cálidos.']
+  },
+  TEMPORDER: ['6','7'],
+  OPT: { S:['SiP con SDRAM de 2 MB','Variante System-in-Package con 2 MB de SDRAM dentro del encapsulado.',true] },
+  OPTORDER: ['S'],
+  PACK: [['','Bandeja'],['R','Carrete (reel)'],['T','Tubo']]
+};
+const CHFAM = [
+  ['F103','F103','Cortex-M3','72 MHz; presentada como compatible con STM32F103.',/^F103$/],
+  ['F203','F203','Cortex-M3','144 MHz.',/^F203$/],
+  ['F205 / F207 / F208','F207','Cortex-M3','Serie F2 de WCH; aparece en la lista de dispositivos de SEGGER.',/^F20[578]$/],
+  ['V103','V103','RISC-V (RISC-V3A)','RV32IMAC a 80 MHz; periféricos similares a STM32F103.',/^V103$/],
+  ['V303 / V305 / V307','V307','RISC-V (QingKe V4F)','144 MHz. La V305 añade USB HS y Ethernet; la V307 añade además CAN.',/^V30[357]$/],
+  ['V003','V003','RISC-V','Microcontrolador de muy bajo costo.',/^V003$/],
+  ['V006','V006','RISC-V (V2C)','Más E/S, memoria y almacenamiento que la V003.',/^V006$/],
+  ['L103','L103','RISC-V (QingKe)','Bajo consumo, grado industrial.',/^L103$/]
+];
+const STY = () => ({
+  PINS: {J:'8',F:'20',G:'28',K:'32',T:'36',C:'48',R:'64',V:'100',Z:'144'},
+  PINORDER: 'JFGKTCRVZ'.split(''),
+  FLASH: {'4':'16 KB','6':'32 KB','8':'64 KB',B:'128 KB',C:'256 KB',D:'384 KB',E:'512 KB',G:'1 MB'},
+  FLASHNOTE: {},
+  FLASHORDER: '468BCDEG'.split(''),
+  PKG: {
+    T:['LQFP','Low-profile Quad Flat Package','Pines salientes en los 4 lados. Es el formato más cómodo para prototipos.'],
+    U:['QFN','Quad Flat No-Lead','Sin pines salientes, con pad térmico en la base.'],
+    P:['TSSOP','Thin Shrink Small Outline Package','Rectangular y delgado, con pines salientes en 2 lados.'],
+    M:['SOP','Small Outline Package','Encapsulado de dos lados con pines salientes.']
+  },
+  PKGORDER: 'TUPM'.split(''),
+  TEMP: {
+    '6':['−40 a +85 °C','Industrial estándar','Rango habitual.'],
+    '7':['−40 a +105 °C','Industrial extendido','Para ambientes más cálidos.']
+  },
+  TEMPORDER: ['6','7'],
+  OPT: {}, OPTORDER: [],
+  PACK: [['','Sin sufijo']]
+});
+const CH = STY(), MM = STY(), FC = STY();
+const MMFAM = [
+  ['F103','F103','Cortex-M3','96 MHz; variantes x8, xB, xC y xE según la Flash.',/^F103$/],
+  ['F031 / F032','F031','Cortex-M0','Serie F0 de MindMotion.',/^F03[12]$/],
+  ['F0130, F0270, F0020','F0130','Cortex-M0','Series F0 de MindMotion.',/^F0(130|270|020)$/],
+  ['F3270','F3270','Cortex-M3','Serie F3 de MindMotion.',/^F3270$/]
+];
+const FCFAM = [
+  ['F103','F103','Cortex-M4','Clon de STM32F103 con núcleo M4 a 72 MHz (96 MHz según otra fuente), 128 KB de Flash y 32 KB de SRAM.',/^F103$/],
+  ['H103 / H3103','H103','Cortex-M4','Derivada más rápida: 96 MHz, Flash Turbo y 32 KB de SRAM.',/^H3?103$/]
+];
+const DATA = {stm32:STM, gd32:GD, at32:AT, apm32:APM, ch32:CH, mm32:MM, fcm32:FC};
+const FAMS = {gd32:GDFAM, at32:ATFAM, apm32:APMFAM, ch32:CHFAM, mm32:MMFAM, fcm32:FCFAM};
+const famLookup = (v, code) => (FAMS[v] || []).find(g => g[4].test(code));
+
+/* Subseries STM32 conocidas (referencia, no es el catálogo completo de ST) */
+const SUBS = {
+  C0:['C011','C031','C051','C071','C091','C092'],
+  F0:['F030','F031','F038','F042','F048','F051','F058','F070','F071','F072','F078','F091','F098'],
+  F1:['F100','F101','F102','F103','F105','F107'],
+  F2:['F205','F207','F215','F217'],
+  F3:['F301','F302','F303','F318','F328','F334','F358','F373','F378','F398'],
+  F4:['F401','F405','F407','F410','F411','F412','F413','F415','F417','F423','F427','F429','F437','F439','F446','F469','F479'],
+  F7:['F722','F723','F730','F732','F733','F745','F746','F750','F756','F765','F767','F768','F769','F777','F778','F779'],
+  G0:['G030','G031','G041','G050','G051','G061','G070','G071','G081','G0B0','G0B1','G0C1'],
+  G4:['G411','G431','G441','G471','G473','G474','G483','G484','G491','G4A1'],
+  H5:['H503','H523','H533','H562','H563','H573','H5E5'],
+  H7:['H723','H725','H730','H733','H735','H742','H743','H745','H747','H750','H753','H755','H757','H7A3','H7B0','H7B3','H7P5','H7R3','H7R7','H7S3','H7S7'],
+  L0:['L010','L011','L021','L031','L041','L051','L052','L053','L062','L063','L071','L072','L073','L081','L082','L083'],
+  L1:['L100','L151','L152','L162'],
+  L4:['L412','L422','L431','L432','L433','L442','L443','L451','L452','L462','L471','L475','L476','L486','L496','L4A6','L4P5','L4Q5','L4R5','L4R7','L4R9','L4S5','L4S7','L4S9'],
+  L5:['L552','L562'],
+  U0:['U031','U073','U083'],
+  U3:['U335','U356','U375','U385','U3B5','U3C5'],
+  U5:['U535','U545','U575','U585','U595','U599','U5A5','U5A9','U5F7','U5F9','U5G7','U5G9'],
+  WB:['WB10','WB15','WB30','WB35','WB50','WB55'],
+  WBA:['WBA50','WBA52','WBA54','WBA55'],
+  WL:['WL54','WL55','WLE4','WLE5'],
+  N6:['N645','N647','N655','N657'],
+  MP1:['MP131','MP133','MP135','MP151','MP153','MP157'],
+  MP2:['MP251','MP253','MP255','MP257']
+};
+const G0LV = {'3':'entrada','4':'entrada + AES','5':'intermedia','6':'intermedia + AES','7':'avanzada','8':'avanzada + AES','B':'superior','C':'superior + AES'};
+function subLabel(fam, code, sub){
+  if (fam === 'G0' && G0LV[sub[0]]) return code + ' · ' + G0LV[sub[0]] + (sub[1] === '0' ? ' (Value Line)' : '');
+  if (code === 'F417') return code + ' · F407 con AES y TRNG';
+  if (code === 'F437') return code + ' · F427 con AES y TRNG';
+  return code;
+}
+/* Series para el desplegable del constructor (fabricantes distintos de STM32) */
+const SER = {
+  gd32: [
+    ['Cortex-M3',['F101','F103','F105','F107','F130','F150','F170','F190','F205','F207']],
+    ['Cortex-M4',['F303','F305','F307','F310','F330','F350','F403','F405','F407','F427','F450','F470','E103','FFPR']],
+    ['Cortex-M23',['E230','E232','E235','C231','L233','L235']],
+    ['Cortex-M33',['E501','E502','E503','E505','E507','E508','EPRT','W515']],
+    ['Cortex-M7',['H737']],
+    ['RISC-V',['VF103','VW553']],
+    ['Aplicación específica (núcleo según datasheet)',['E251','E252','E511','E512','M531']]
+  ],
+  at32: [
+    ['Principal',['F403','F403A','F407','F413','F435','F437']],
+    ['Valor',['F415','F421','F423','F425']],
+    ['Otras',['F455','F406','F408','A403A','WB415','M412','M416','L021']]
+  ],
+  apm32: [
+    ['F1',['F103','E103','F105','F107']],
+    ['F4',['F402','F405','F407','F411','F415','F417','F427']],
+    ['F0 (entrada)',['F003','F030','F051','F072','F091']]
+  ],
+  ch32: [
+    ['Arm Cortex-M3',['F103','F203','F205','F207','F208']],
+    ['RISC-V',['V003','V006','V103','V303','V305','V307','L103']]
+  ],
+  mm32: [['Series',['F103','F031','F032','F0130','F0270','F3270']]],
+  fcm32: [['Series',['F103','H103','H3103']]]
+};
+
+/* =================== SUBSERIE STM32 =================== */
+const G0LEVEL = {
+  '3':'Línea de entrada: hasta 64 KB de Flash y 8 KB de SRAM, periféricos estándar sin convertidores analógicos avanzados.',
+  '5':'Línea intermedia: añade DAC de 12 bits, comparadores analógicos programables y más integración de señal.',
+  '7':'Línea avanzada: hasta 128 KB de Flash, 36 KB de SRAM y UCPD (USB-C Power Delivery).',
+  'B':'Línea superior: hasta 512 KB de Flash, USB 2.0 Full-Speed sin cristal y FDCAN para automoción.',
+  'C':'Equivale a la línea B con AES y RNG por hardware.'
+};
+const GENLEVEL = {
+  '3':'Gama básica.','4':'Equivale a la serie 3x con AES y RNG.','5':'Gama media (DAC y comparadores).','6':'Equivale a la serie 5x con AES y RNG.',
+  '7':'Gama media-alta (UCPD).','8':'Equivale a la serie 7x con AES y RNG.','B':'Tope de gama (USB y CAN).','C':'Equivale a la serie Bx con AES y RNG.'
+};
+function subInfo(fam, sub){
+  const a = sub[0], b = sub[1], lines = [];
+  if (fam === 'G0' && G0LEVEL[a]) lines.push(G0LEVEL[a]);
+  else if (fam !== 'G0' && GENLEVEL[a]) lines.push('Referencia general de la tabla maestra: ' + GENLEVEL[a] + ' El detalle varía por familia.');
+  else lines.push('Los dos caracteres fijan frecuencia máxima, límites de Flash y SRAM, periféricos y seguridad. El detalle varía por familia.');
+  if (b === '0') lines.push('Termina en 0: Value Line, económica, con menos periféricos y casi siempre limitada a 85 °C.');
+  else if (b === '1') lines.push('Termina en 1: Access Line, con el set completo de periféricos y opción de 105 °C o 125 °C.');
+  const cr = {G0:{'41':'G031','81':'G071','C1':'G0B1'}, F4:{'17':'F407','37':'F427'}};
+  if (cr[fam] && cr[fam][sub]) lines.push('Versión con aceleración criptográfica (AES, TRNG) de la serie ' + cr[fam][sub] + '.');
+  return lines;
+}
+
+/* =================== OPCIONES / EMPAQUE =================== */
+function splitPack(rest){ return rest.endsWith('TR') ? ['TR', rest.slice(0,-2)] : ['', rest]; }
+function parseOptsSTM(rest){
+  if (rest === '') return {code:'∅', title:'Sin sufijo', lines:['Empaque de fábrica en bandeja (tray) o tubo. Ideal para desarrollo y producción manual.'], st:'ok', opt:'', pack:''};
+  const [pack, head] = splitPack(rest);
+  const lines = []; let opt = '', title = '', pcb = false, warn = '';
+  if (head === '') title = 'Cinta y carrete (Tape & Reel)';
+  else if (head.length === 1 && STM.OPT[head]) { opt = head; title = STM.OPT[head][0] + (pack ? ' + cinta y carrete' : ''); lines.push(STM.OPT[head][1]); pcb = STM.OPT[head][2]; }
+  else { title = 'Código personalizado'; lines.push('Componente grabado de fábrica con firmware del cliente o con requisitos de empaque específicos (por ejemplo D01, E23).'); warn = '<b>Código personalizado:</b> confirma con el distribuidor qué firmware o requisito de empaque trae.'; }
+  if (pack) lines.push('TR: el componente viene en cinta continua enrollada en carrete, para máquinas SMT pick & place. No cambia el chip ni sus pines.');
+  return {code: rest, title, lines, st:'ok', opt, pack, pcb, warn};
+}
+function parseOptsGD(rest){
+  if (rest === '') return {code:'∅', title:'Sin sufijo', lines:['Entrega en bandeja (tray).'], st:'ok', opt:'', pack:''};
+  const [pack, head] = splitPack(rest);
+  const lines = []; let opt = '', title = '', pcb = false, warn = '';
+  if (head === '') title = 'Cinta y carrete (Tape & Reel)';
+  else if (GD.OPT[head]) { opt = head; title = GD.OPT[head][0] + (pack ? ' + cinta y carrete' : ''); lines.push(GD.OPT[head][1]); pcb = true; }
+  else { title = 'Sufijo no documentado'; lines.push('No aparece en la tabla de nomenclatura consultada. Revisa la sección "Ordering information" del datasheet de esa serie.'); warn = '<b>Sufijo "' + esc(head) + '":</b> no figura en la tabla de nomenclatura de GD32 que usa esta página. Confírmalo en el datasheet.'; }
+  if (pack) lines.push('TR: cinta y carrete para máquinas SMT. Sin sufijo, la entrega es en bandeja. En el datasheet del GD32F150, TR aparece solo en los QFN28.');
+  return {code: rest, title, lines, st:'ok', opt, pack, pcb, warn};
+}
+function parseOptsAPM(rest){
+  if (rest === '') return {code:'∅', title:'Sin sufijo', lines:['Entrega en bandeja (tray), sin SiP.'], st:'ok', opt:'', pack:''};
+  let head = rest, pack = '';
+  const m = head.match(/([RT])$/);
+  if (m) { pack = m[1]; head = head.slice(0, -1); }
+  const lines = []; let opt = '', title = '', warn = '', pcb = false;
+  if (head === '') title = pack === 'R' ? 'Carrete (reel)' : 'Tubo';
+  else if (head === 'S') { opt = 'S'; title = 'SiP con SDRAM de 2 MB' + (pack ? ' + ' + (pack === 'R' ? 'carrete' : 'tubo') : ''); lines.push(APM.OPT.S[1]); pcb = true; }
+  else { title = 'Código programado o no documentado'; lines.push('Puede ser un código de dispositivo programado de fábrica. No aparece en la tabla consultada; revisa el datasheet.'); warn = '<b>Sufijo "' + esc(head) + '":</b> no figura en la tabla de nomenclatura de APM32 que usa esta página. Confírmalo en el datasheet.'; }
+  if (pack) lines.push(pack === 'R' ? 'R: entrega en carrete para máquinas SMT.' : 'T: entrega en tubo.');
+  return {code: rest, title, lines, st:'ok', opt, pack, pcb, warn};
+}
+function parseOptsNone(rest){
+  if (rest === '') return {code:'∅', title:'Sin sufijo', lines:['No hay sufijo adicional. Revisa en el datasheet cómo se entrega este modelo.'], st:'ok', opt:'', pack:''};
+  return {code: rest, title:'Sufijo no documentado', lines:['No encontré una tabla pública de sufijos para este fabricante. Revisa la sección "Ordering information" del datasheet.'], st:'ok', opt:'', pack:'', warn:'<b>Sufijo "' + esc(rest) + '":</b> no figura en las tablas de esta página. Confírmalo en el datasheet.'};
+}
+const OPTFN = {stm32:parseOptsSTM, gd32:parseOptsGD, at32:parseOptsNone, apm32:parseOptsAPM, ch32:parseOptsNone, mm32:parseOptsNone, fcm32:parseOptsNone};
+
+/* =================== PARSEO =================== */
+let mode = 'stm32';
+const D = () => DATA[mode];
+const coreKindOf = c => /RISC/i.test(c) ? 'riscv' : (/Cortex/i.test(c) ? 'arm' : '');
+function newOut(){ return {segs:[], warns:[], fields:null, complete:false, error:'', unknown:[], series:'', core:'', coreKind:'', vendor:mode}; }
+function prefixSeg(code, title, line){ return {label:'Prefijo', code, title, lines:[line], st:'ok'}; }
+
+function finish(s, p, d, f, segs, out, ok){
+  const name = VEND[mode].name;
+  const take = (key, label, dict, fmt) => {
+    const c = s.charAt(p); p += 1;
+    if (!ok) { segs.push({label, code:'', title:'Pendiente', lines:[], st:'missing'}); return; }
+    if (!c) { segs.push({label, code:'', title:'Falta este bloque', lines:[], st:'missing'}); ok = false; return; }
+    if (!dict[c]) { segs.push({label, code:c, title:'No está en la tabla', lines:['"' + c + '" no figura en la tabla de ' + label.toLowerCase() + ' de ' + name + ' que usa esta página. Puede ser válido en tu serie: confírmalo en el datasheet.'], st:'warn'}); out.unknown.push(label); return; }
+    const r = fmt(c); segs.push({label, code:c, title:r[0], lines:r[1], st:'ok'}); f[key] = c;
+  };
+  take('pin','Pines',d.PINS,c=>[d.PINS[c] + ' pines',['Terminales de conexión externa (pines o esferas) del encapsulado.']]);
+  take('flash','Flash',d.FLASH,c=>[d.FLASH[c],d.FLASHNOTE[c]?[d.FLASHNOTE[c]]:['Memoria Flash no volátil integrada en el chip.']]);
+  take('pkg','Encapsulado',d.PKG,c=>[d.PKG[c][0] + ' · ' + d.PKG[c][1],[d.PKG[c][2]]]);
+  take('temp','Temperatura',d.TEMP,c=>[d.TEMP[c][0] + ' · ' + d.TEMP[c][1],[d.TEMP[c][2]]]);
+  if (ok) {
+    const o = OPTFN[mode](s.slice(p));
+    segs.push({label:'Opciones', code:o.code, title:o.title, lines:o.lines, st:o.st});
+    f.opt = o.opt; f.pack = o.pack; out.fields = f; out.complete = true; out.o = o;
+    const w = out.warns;
+    if (o.pack === 'TR') w.push(['info','<b>Cinta y carrete (TR):</b> revisa la cantidad mínima de pedido. Muchos mayoristas venden solo carretes completos. Para pocas unidades busca la versión sin TR o cinta cortada.']);
+    if (mode === 'stm32') {
+      if (o.opt === 'N') w.push(['pcb','<b>Afecta la PCB:</b> el sufijo N reasigna pines. No es compatible pin a pin con el modelo sin N.']);
+      if (o.opt === 'P') w.push(['pcb','<b>Afecta la PCB:</b> el sufijo P incluye SMPS. Añade un inductor y capacitores externos.']);
+      if (o.opt === 'Q') w.push(['pcb','<b>Afecta la PCB:</b> el sufijo Q cambia los pines de alimentación y pide ruteo para la red del inductor del SMPS.']);
+    } else if (mode === 'gd32' && o.opt === 'P') {
+      w.push(['pcb','<b>Afecta la PCB:</b> en GD32 el sufijo P expone el pin VREFP. No es el SMPS de STM32.']);
+    } else if (mode === 'apm32' && o.opt === 'S') {
+      w.push(['pcb','<b>Variante SiP:</b> incluye SDRAM dentro del encapsulado. Confirma que la huella y las líneas de memoria coincidan con tu diseño.']);
+    }
+    if (o.warn) w.push(['info', o.warn]);
+    if (f.pkg === 'T') w.push(['info','<b>LQFP:</b> cómodo para prototipos, porque la soldadura se inspecciona a simple vista.']);
+    w.push(['info','Antes de cerrar la BOM, confirma el código en "Ordering information" del datasheet oficial.']);
+  } else if (!out.error) {
+    out.error = 'Código incompleto. Los bloques pendientes aparecen atenuados.';
+  }
+}
+
+function cleanRaw(raw, prefix){
+  let s = raw.toUpperCase().replace(/[^A-Z0-9+]/g,'');
+  if (s.startsWith(prefix)) s = s.slice(prefix.length);
+  return s;
+}
+
+function parseSTM(raw){
+  const s = cleanRaw(raw, 'STM32'), out = newOut(), segs = out.segs;
+  segs.push(prefixSeg('STM32', 'Tipo de producto', 'Microcontrolador de 32 bits basado en arquitectura Arm Cortex.'));
+  if (!s) { out.error = 'Escribe un número de parte, por ejemplo STM32G071CBT3TR.'; segs.push({label:'Familia',code:'',title:'Falta la familia',lines:[],st:'missing'}); return out; }
+  const fam = FAMCODES.find(c => s.startsWith(c));
+  if (!fam) {
+    out.error = 'No reconozco la familia "' + s.slice(0,2) + '". Familias válidas: ' + FAM.map(f=>f[0]).join(', ') + '.';
+    segs.push({label:'Familia', code:s.slice(0,2), title:'Familia no reconocida', lines:['Revisa las primeras letras tras STM32.'], st:'bad'});
+    return out;
+  }
+  const F = FAMMAP[fam];
+  segs.push({label:'Familia', code:fam, title:'Familia ' + fam + ' · ' + CATS[F[2]], lines:[F[1] + '. ' + F[3]], st:'ok'});
+  let p = fam.length;
+  const f = {fam};
+  let ok = true;
+  const sub = s.substr(p,2); p += 2;
+  if (sub.length < 2) { segs.push({label:'Subserie', code:sub, title:'Faltan caracteres', lines:['La subserie son 2 caracteres.'], st:'missing'}); ok = false; }
+  else { segs.push({label:'Subserie', code:sub, title:'Línea / periféricos', lines:subInfo(fam, sub), st:'ok'}); f.sub = sub; out.series = fam + sub; }
+  out.core = F[1]; out.coreKind = 'arm';
+  if ((fam === 'MP1' || fam === 'MP2') && ok) {
+    const rest = s.slice(p);
+    segs.push({label:'Resto', code:rest || '∅', title:'Esquema propio de los STM32MP', lines:['La guía no cubre las letras finales de los STM32MP (seguridad, encapsulado, temperatura). Confírmalas en "Ordering information" del datasheet de tu MPU.'], st:'ok'});
+    out.complete = true; out.partial = true; out.fields = {fam, sub};
+    out.warns.push(['info','Los STM32MP usan otro esquema de nomenclatura. Esta página decodifica hasta la subserie.']);
+    return out;
+  }
+  finish(s, p, STM, f, segs, out, ok);
+  if (out.complete && sub[1] === '0' && (f.temp === '7' || f.temp === '3'))
+    out.warns.splice(out.warns.length - 1, 0, ['info','<b>Value Line con ' + STM.TEMP[f.temp][0] + ':</b> estas líneas casi siempre se limitan a 85 °C. Verifica que ese código exista en el datasheet.']);
+  return out;
+}
+
+function parseGD(raw){
+  const s = cleanRaw(raw, 'GD32'), out = newOut(), segs = out.segs;
+  segs.push(prefixSeg('GD32', 'GigaDevice GD32', 'Microcontrolador de 32 bits de uso general de GigaDevice, con núcleos Arm Cortex-M y RISC-V.'));
+  if (!s) { out.error = 'Escribe un número de parte, por ejemplo GD32F103C8T6.'; segs.push({label:'Familia',code:'',title:'Falta la familia',lines:[],st:'missing'}); return out; }
+  const len = s[0] === 'V' ? 5 : 4;
+  const fam = s.substr(0, len);
+  let ok = true;
+  const f = {};
+  if (fam.length < len || !/^[A-Z][A-Z0-9]+$/.test(fam)) {
+    segs.push({label:'Familia', code:fam, title:'Faltan caracteres', lines:['La familia y serie son 4 caracteres, por ejemplo F103. En RISC-V son 5, por ejemplo VF103.'], st:'missing'});
+    ok = false;
+  } else {
+    const g = famLookup('gd32', fam);
+    f.fam = fam; out.series = fam;
+    if (g) { out.core = g[2]; out.coreKind = coreKindOf(g[2]); }
+    segs.push({label:'Familia', code:fam, title:g ? 'Serie ' + g[0] : 'Serie no listada', lines: g ? [g[2] + '. ' + g[3]] : ['Esta serie no figura en la tabla de familias que usa esta página. El resto del código sigue las mismas reglas; confirma el detalle en el datasheet.'], st:'ok'});
+  }
+  finish(s, len, GD, f, segs, out, ok);
+  return out;
+}
+
+function parseAT(raw){
+  const s = cleanRaw(raw, 'AT32'), out = newOut(), segs = out.segs;
+  segs.push(prefixSeg('AT32', 'Artery AT32', 'Microcontrolador Arm Cortex-M de 32 bits de Artery, planteado como alternativa a STM32.'));
+  if (!s) { out.error = 'Escribe un número de parte, por ejemplo AT32F413CBT7.'; segs.push({label:'Familia',code:'',title:'Falta la familia',lines:[],st:'missing'}); return out; }
+  const m = s.match(/^(WB|[AFLM])(\d{3})(A?)/);
+  if (!m) { out.error = 'No reconozco la familia AT32. Usa una letra (F, A, L, M) o WB seguida de 3 dígitos, por ejemplo F413.'; segs.push({label:'Familia', code:s.slice(0,4), title:'Familia no reconocida', lines:['Revisa las letras tras AT32.'], st:'bad'}); return out; }
+  const code = m[0], g = famLookup('at32', code), f = {fam: code};
+  const cat = {A:'Automotriz',F:'Fundamental',L:'Bajo consumo',M:'Motores',WB:'Inalámbrica (Bluetooth)'}[m[1]];
+  const dg = m[2], core = {'0':'Cortex-M0+','4':'Cortex-M4'}[dg[0]];
+  const sub = {'0':'principal','1':'valor','2':'valor','3':'rendimiento','5':'principal','6':'rendimiento'}[dg[1]];
+  const app = {'0':'básica','1':'básica','2':'USB','3':'CAN + USB','4':'LCD'}[dg[2]];
+  const lines = [];
+  if (g) lines.push(g[2] + '. ' + g[3]); else lines.push('Esta serie no figura en la tabla de familias que usa esta página.');
+  const parts = [cat && 'categoría ' + cat.toLowerCase(), core && 'núcleo ' + core, sub && 'subserie ' + sub, app && 'aplicación ' + app].filter(Boolean);
+  if (parts.length) lines.push('Según la tabla de nomenclatura de Elnec: ' + parts.join(', ') + '.');
+  if (m[3] === 'A') lines.push('La A final indica una revisión mejorada de la serie base.');
+  out.series = code; out.core = g ? g[2] : (core || ''); out.coreKind = coreKindOf(out.core);
+  segs.push({label:'Familia', code, title: g ? 'Serie ' + g[0] : 'Serie no listada', lines, st:'ok'});
+  finish(s, code.length, AT, f, segs, out, true);
+  return out;
+}
+
+function parseAPM(raw){
+  const s = cleanRaw(raw, 'APM32'), out = newOut(), segs = out.segs;
+  segs.push(prefixSeg('APM32', 'Geehy APM32', 'Microcontrolador de 32 bits basado en Arm, de Geehy. Varias series siguen la numeración de STM32.'));
+  if (!s) { out.error = 'Escribe un número de parte, por ejemplo APM32F103C8T6.'; segs.push({label:'Familia',code:'',title:'Falta la familia',lines:[],st:'missing'}); return out; }
+  const m = s.match(/^([AEFS])(\d{3})/);
+  if (!m) { out.error = 'No reconozco la familia APM32. Usa una letra (A, E, F o S) y 3 dígitos, por ejemplo F103.'; segs.push({label:'Familia', code:s.slice(0,4), title:'Familia no reconocida', lines:['Revisa las letras tras APM32.'], st:'bad'}); return out; }
+  const code = m[0], g = famLookup('apm32', code), f = {fam: code};
+  const type = {A:'Automotriz',E:'Enhanced',F:'Foundation',S:'Standard'}[m[1]];
+  const tier = {'003':'línea de entrada','030':'línea de entrada','051':'línea de entrada','072':'línea de entrada','091':'línea de entrada','103':'Foundation','405':'alto rendimiento','407':'alto rendimiento','415':'alto rendimiento','417':'alto rendimiento'}[m[2]];
+  const lines = [];
+  if (g) lines.push(g[2] + '. ' + g[3]); else lines.push('Esta serie no figura en la tabla de familias que usa esta página.');
+  lines.push('Tipo de producto ' + type + (tier ? '; la tabla de Elnec ubica la ' + m[2] + ' como ' + tier + '.' : '.'));
+  out.series = code; out.core = g ? g[2] : ''; out.coreKind = coreKindOf(out.core);
+  segs.push({label:'Familia', code, title: g ? 'Serie ' + g[0] : 'Serie no listada', lines, st:'ok'});
+  finish(s, code.length, APM, f, segs, out, true);
+  return out;
+}
+
+function parseCH(raw){
+  const s = cleanRaw(raw, 'CH32'), out = newOut(), segs = out.segs;
+  segs.push(prefixSeg('CH32', 'WCH CH32', 'Microcontrolador de 32 bits de WCH. Atención: la letra tras CH32 indica el núcleo, y puede ser Arm o RISC-V.'));
+  if (!s) { out.error = 'Escribe un número de parte, por ejemplo CH32F103C8T6.'; segs.push({label:'Familia',code:'',title:'Falta la familia',lines:[],st:'missing'}); return out; }
+  const m = s.match(/^([FVL])(\d{3})/);
+  if (!m) { out.error = 'No reconozco la serie CH32. Usa F (Arm Cortex-M3), V o L (RISC-V) y 3 dígitos, por ejemplo F103.'; segs.push({label:'Familia', code:s.slice(0,4), title:'Familia no reconocida', lines:['Revisa las letras tras CH32.'], st:'bad'}); return out; }
+  const code = m[0], g = famLookup('ch32', code), f = {fam: code};
+  const core = {F:'Arm Cortex-M3',V:'RISC-V',L:'RISC-V (bajo consumo)'}[m[1]];
+  const lines = [];
+  if (g) lines.push(g[2] + '. ' + g[3]); else lines.push('Esta serie no figura en la tabla de familias que usa esta página.');
+  lines.push('Letra de núcleo ' + m[1] + ': ' + core + '. Los dígitos indican la serie: 003 de entrada, 103 estándar, 203 mejorada, 30x de alto rendimiento.');
+  out.series = code; out.core = g ? g[2] : core; out.coreKind = m[1] === 'F' ? 'arm' : 'riscv';
+  segs.push({label:'Familia', code, title: g ? 'Serie ' + g[0] : 'Serie no listada', lines, st:'ok'});
+  finish(s, code.length, CH, f, segs, out, true);
+  return out;
+}
+
+function parseMM(raw){
+  const s = cleanRaw(raw, 'MM32'), out = newOut(), segs = out.segs;
+  segs.push(prefixSeg('MM32', 'MindMotion MM32', 'Microcontrolador de 32 bits basado en Arm, de MindMotion.'));
+  if (!s) { out.error = 'Escribe un número de parte, por ejemplo MM32F103C8T6.'; segs.push({label:'Familia',code:'',title:'Falta la familia',lines:[],st:'missing'}); return out; }
+  const sp = s.match(/^SPIN(\d{2})/);
+  if (sp) {
+    const code = 'SPIN' + sp[1], rest = s.slice(code.length);
+    out.series = code; out.core = 'Cortex-M0'; out.coreKind = 'arm';
+    segs.push({label:'Familia', code, title:'Serie SPIN · control de potencia y motores', lines:['Las series SPIN usan un esquema de sufijos propio. El MM32SPIN27 es un Cortex-M0 con pinout compatible con STM32F103.'], st:'ok'});
+    segs.push({label:'Resto', code:rest || '∅', title:'Esquema propio de las series SPIN', lines:['Esta página no decodifica las letras finales de las series SPIN. Confírmalas en el datasheet.'], st:'ok'});
+    out.complete = true; out.partial = true; out.fields = {fam: code};
+    out.warns.push(['info','Las series MM32SPIN usan otro esquema de sufijos. Esta página decodifica hasta la serie.']);
+    return out;
+  }
+  const m = s.match(/^([FGLAWP])(\d{3,4})/);
+  if (!m) { out.error = 'No reconozco la serie MM32. Usa una letra (F, G, L, A, W, P) y 3 o 4 dígitos, por ejemplo F103.'; segs.push({label:'Familia', code:s.slice(0,4), title:'Familia no reconocida', lines:['Revisa las letras tras MM32.'], st:'bad'}); return out; }
+  const code = m[0], g = famLookup('mm32', code), f = {fam: code};
+  const type = {F:'propósito general y alto rendimiento',G:'propósito general y bajo costo',L:'bajo consumo y seguridad',A:'automotriz',W:'inalámbrica',P:'OTP'}[m[1]];
+  const d1 = m[2][0], coreByDigit = {'0':'Cortex-M0 / M0+','3':'Cortex-M3','5':'ARM China STAR-MC1'}[d1];
+  const lines = [];
+  if (g) lines.push(g[2] + '. ' + g[3]); else lines.push('Esta serie no figura en la tabla de familias que usa esta página.');
+  lines.push('Tipo ' + m[1] + ': ' + type + '.' + (coreByDigit && m[2] !== '103' ? ' Según la tabla de Elnec para series nuevas, el primer dígito (' + d1 + ') indica el núcleo: ' + coreByDigit + '.' : ''));
+  out.series = code; out.core = g ? g[2] : (coreByDigit && m[2] !== '103' ? coreByDigit : ''); out.coreKind = coreKindOf(out.core);
+  segs.push({label:'Familia', code, title: g ? 'Serie ' + g[0] : 'Serie no listada', lines, st:'ok'});
+  finish(s, code.length, MM, f, segs, out, true);
+  return out;
+}
+
+function parseFC(raw){
+  const s = cleanRaw(raw, 'FCM32'), out = newOut(), segs = out.segs;
+  segs.push(prefixSeg('FCM32', 'Flashchip FCM32', 'Microcontrolador de 32 bits basado en Arm, de Flashchip, con numeración al estilo STM32.'));
+  if (!s) { out.error = 'Escribe un número de parte, por ejemplo FCM32F103C8T6.'; segs.push({label:'Familia',code:'',title:'Falta la familia',lines:[],st:'missing'}); return out; }
+  const m = s.match(/^([FH])(\d{3,4})/);
+  if (!m) { out.error = 'No reconozco la serie FCM32. Usa F o H y 3 o 4 dígitos, por ejemplo F103.'; segs.push({label:'Familia', code:s.slice(0,4), title:'Familia no reconocida', lines:['Revisa las letras tras FCM32.'], st:'bad'}); return out; }
+  const code = m[0], g = famLookup('fcm32', code), f = {fam: code};
+  const lines = [];
+  if (g) lines.push(g[2] + '. ' + g[3]); else lines.push('Esta serie no figura en la tabla de familias que usa esta página.');
+  lines.push('F: clones de STM32 con núcleo cambiado. H: derivados más rápidos, sin equivalente directo en STM32.');
+  out.series = code; out.core = g ? g[2] : ''; out.coreKind = coreKindOf(out.core);
+  segs.push({label:'Familia', code, title: g ? 'Serie ' + g[0] : 'Serie no listada', lines, st:'ok'});
+  finish(s, code.length, FC, f, segs, out, true);
+  return out;
+}
+const PARSERS = {stm32:parseSTM, gd32:parseGD, at32:parseAT, apm32:parseAPM, ch32:parseCH, mm32:parseMM, fcm32:parseFC};
+const parse = raw => PARSERS[mode](raw);
+const withMode = (m, fn) => { const prev = mode; mode = m; try { return fn(); } finally { mode = prev; } };
+
+/* =================== EQUIVALENCIAS =================== */
+const LVL = {
+  doc:['Documentado por el fabricante','good'],
+  ter:['Reportado por terceros','warn'],
+  num:['Solo coincide la numeración','mute'],
+  pin:['Mismo footprint, firmware distinto','warn'],
+  core:['Mismo footprint, núcleo distinto','bad']
+};
+const U = {
+  lcsc:['LCSC','https://www.lcsc.com/blog/stm32-alternatives-guide-top-replacements-for-2026/'],
+  cnxapm:['CNX Software','https://www.cnx-software.com/2022/07/04/geehy-apm32f103-clone-of-stm32f103-mcu-has-been-tested-to-work-without-pcb-or-code-modifications/?amp=1&noamp=mobile'],
+  cnxfc:['CNX Software','https://www.cnx-software.com/2022/07/07/flashchip-fcm32-is-yet-another-alternative-to-stm32-microcontroller/'],
+  cnxat:['CNX Software','https://www.cnx-software.com/?p=176691'],
+  ribe:['Martín Ribelotta','https://martinribelotta.github.io/posts/wch-mcu'],
+  keilmm:['Keil','https://keil.arm.com/family/mindmotion-mm32f103-series'],
+  keilgeehy:['Keil','https://www.keil.arm.com/vendors/geehy/devices'],
+  keilgd:['Keil','https://www.keil.arm.com/devices/?q=GD'],
+  mg03:['Artery MG0003','https://www.arterychip.com/download/MG/MG0003_Migrating_from_SXX32F103_to_AT32F413_EN_V2.0.1.pdf'],
+  mg16:['Artery MG0016','https://www.arterychip.com/download/MG/MG0016_Migrating_from_SXX32F030_to_AT32F421_V2.0.1.pdf'],
+  mg14:['Artery MG0014','https://www.arterychip.com/download/MG/MG0014_Migrating_from_GX32F330_to_AT32F421__EN_V2.0.1.pdf'],
+  mg15:['Artery MG0015','https://www.arterychip.com/download/MG/MG0015_Migrating_from_GX32E230_to_AT32F421_EN_V2.0.0.pdf'],
+  mg06:['Artery MG0006','https://www.arterychip.com/download/MG/MG0006_Migrating_from_AT32F403_to_AT32F403A_EN_V2.0.1.pdf'],
+  mg12:['Artery MG0012','https://www.arterychip.com/download/MG/MG0012_Migrating_from_AT32F403_to_AT32F413_EN_V2.0.1.pdf'],
+  mg18:['Artery MG0018','https://www.arterytek.com/download/MG/MG0018_Migrating_from_AT32F403A_407_to_AT32F435_437_EN_V2.0.3.pdf'],
+  mg17:['Artery MG0017','https://www.arterychip.com/download/MG/MG0017_Migrating_from_AT32F415_to_AT32F421_EN_V2.0.1.pdf'],
+  mg21:['Artery MG0021','https://www.arterychip.com/download/MG/MG0021_Migrating_from_AT32F421_to_AT32L021_EN_V2.0.0.pdf'],
+  icallin:['icallin','https://icallin.com/blog/cross-reference-alternatives/stm32f405rgt6-alternatives-pin-compatible-replacements-52-week-lead-time'],
+  appl:['Applied EE','https://applied-ee.github.io/embedded/docs/foundations/choosing-the-right-mcu/popular-mcu-families/'],
+  blaat:['blaatschaap','https://www.blaatschaap.be/?p=630'],
+  mm27:['GitHub MM32SPIN27','https://www.github.com/koendv/MM32SPIN27-Arduino']
+};
+/* [vendorA, serieA, vendorB, serieB, nivel, nota, fuente] */
+const EDGES = [
+  ['stm32','F103','gd32','F103','ter','Mismo núcleo Cortex-M3 y mismo footprint (LQFP48 y LQFP64), con registros compatibles. El GD32 llega a 108 MHz y el STM32F103 a 72 MHz.','lcsc'],
+  ['stm32','F103','apm32','F103','ter','Una prueba publicada funcionó sin cambiar la PCB ni el código. El mismo artículo recuerda que las promesas de compatibilidad pueden fallar en la práctica.','cnxapm'],
+  ['stm32','F103','ch32','F103','ter','Cortex-M3 a 72 MHz presentado como compatible con STM32F103.','ribe'],
+  ['stm32','F103','fcm32','F103','ter','Clon de STM32F103 con núcleo Cortex-M4 a 72 MHz. No es compatible 1:1 en firmware: hay reportes de código que corre en STM32 y GD32 pero falla en el oscilador LSI de algunos FCM32.','cnxfc'],
+  ['stm32','F103','mm32','F103','num','Misma numeración. El MM32F103 es un Cortex-M3 a 96 MHz. No encontré una fuente que documente su compatibilidad pin a pin con STM32F103.','keilmm'],
+  ['stm32','F103','at32','F413','doc','Artery documenta que el AT32F413 es básicamente compatible con SXX32F103, con mejoras y diferencias menores. El AT32F413 usa núcleo Cortex-M4F.','mg03'],
+  ['stm32','F103','at32','F403A','ter','Reemplazo directo, pero no un clon exacto de la serie STM32F103. Cortex-M4F a 240 MHz.','cnxat'],
+  ['stm32','F103','gd32','VF103','core','Pinout compatible en muchos encapsulados, pero con núcleo RISC-V: hay que recompilar y la gestión de interrupciones es distinta.','appl'],
+  ['stm32','F103','ch32','V103','core','Periféricos compatibles con STM32F103 sobre un núcleo RISC-V. La diferencia principal está en cómo se manejan las interrupciones.','blaat'],
+  ['gd32','VF103','ch32','V103','ter','Ambos son RISC-V RV32IMAC con periféricos compatibles con STM32F103. La diferencia principal está en el manejo de interrupciones.','blaat'],
+  ['stm32','F030','at32','F421','doc','Mayormente compatible con SXX32F030 y pin a pin, con unos pocos pines distintos respecto al SXX32F030CC. El AT32F421 es Cortex-M4 a 120 MHz.','mg16'],
+  ['gd32','F330','at32','F421','doc','Pin a pin en esencia, con pocos pines afectados (por ejemplo el pin 1 del LQFP48 es VDD en AT32F421 y VBAT en GD32F330).','mg14'],
+  ['gd32','E230','at32','F421','doc','Pin a pin para los mismos encapsulados. Difieren en el soporte de LGA20.','mg15'],
+  ['at32','F403','at32','F403A','doc','Pin a pin en esencia, con mejoras funcionales.','mg06'],
+  ['at32','F403','at32','F413','doc','Pin a pin en esencia; la migración es sencilla.','mg12'],
+  ['at32','F403A','at32','F435','pin','Pin a pin en los mismos encapsulados, pero no son compatibles: el periférico GPIO es distinto y hay que revisar las funciones de cada pin.','mg18'],
+  ['at32','F407','at32','F437','pin','Pin a pin en los mismos encapsulados, pero no son compatibles: el periférico GPIO es distinto y hay que revisar las funciones de cada pin.','mg18'],
+  ['at32','F415','at32','F421','doc','Pin a pin salvo por el puerto GPIO.','mg17'],
+  ['at32','F421','at32','L021','doc','Pin a pin para los mismos encapsulados.','mg21'],
+  ['stm32','F405','gd32','F405','ter','Mismo LQFP-64 y presentado como reemplazo directo. Reportes de foro citan diferencias de comportamiento en la enumeración USB y en el árbol de reloj.','icallin'],
+  ['stm32','F405','apm32','F405','ter','Mismo LQFP-64 y presentado como reemplazo directo. Reportes de foro citan diferencias de comportamiento en la enumeración USB y en el árbol de reloj.','icallin'],
+  ['stm32','F405','at32','F435','ter','Aparece como alternativa con advertencia. El STM32F4 tiene pines VCAP que en AT32 no se usan o son pines normales.','icallin'],
+  ['stm32','F407','gd32','F407','num','Misma numeración; ambas series figuran en el catálogo de Keil. No encontré una fuente específica de compatibilidad.','keilgd'],
+  ['stm32','F407','apm32','F407','num','Misma numeración; el APM32F407 es Cortex-M4 en el catálogo de Keil. No encontré una fuente de compatibilidad.','keilgeehy'],
+  ['stm32','F105','gd32','F105','num','Misma numeración; figura en el catálogo de Keil. No encontré una fuente de compatibilidad.','keilgd'],
+  ['stm32','F107','gd32','F107','num','Misma numeración; figura en el catálogo de Keil. No encontré una fuente de compatibilidad.','keilgd'],
+  ...['F030','F051','F072','F091','F105','F107','F411'].map(s => ['stm32', s, 'apm32', s, 'num', 'Misma numeración en el catálogo de Geehy. No encontré una fuente que documente su compatibilidad.', 'keilgeehy']),
+  ['stm32','F103','mm32','SPIN27','pin','El MM32SPIN27 es un Cortex-M0 con pinout compatible con STM32F103. El núcleo es distinto del Cortex-M3.','mm27']
+];
+const edgeKey = (v, s) => v + ':' + s;
+function edgesFor(vendor, series){
+  const k = edgeKey(vendor, series), out = [];
+  EDGES.forEach(e => {
+    if (edgeKey(e[0], e[1]) === k) out.push({other:{vendor:e[2], series:e[3]}, e});
+    else if (edgeKey(e[2], e[3]) === k) out.push({other:{vendor:e[0], series:e[1]}, e});
+  });
+  return out;
+}
+function edgeBetween(a, b){
+  return EDGES.find(e => (edgeKey(e[0],e[1]) === edgeKey(a.vendor,a.series) && edgeKey(e[2],e[3]) === edgeKey(b.vendor,b.series)) || (edgeKey(e[2],e[3]) === edgeKey(a.vendor,a.series) && edgeKey(e[0],e[1]) === edgeKey(b.vendor,b.series)));
+}
+function commonRefs(a, b){
+  const ea = edgesFor(a.vendor, a.series).filter(x => x.other.vendor === 'stm32');
+  const eb = edgesFor(b.vendor, b.series).filter(x => x.other.vendor === 'stm32');
+  const res = [];
+  ea.forEach(x => eb.forEach(y => { if (x.other.series === y.other.series) res.push({ref:x.other.series, la:x.e[4], lb:y.e[4]}); }));
+  return res;
+}
+
+/* =================== ESPECIFICACIONES COMPARABLES =================== */
+function flashKB(label){
+  if (!label) return null;
+  const m = String(label).match(/(\d+(?:\.\d+)?)\s*(KB|MB)/i);
+  if (!m) return /^Sin/i.test(label) ? 0 : null;
+  let n = parseFloat(m[1]); if (/MB/i.test(m[2])) n *= 1024; return Math.round(n);
+}
+const pinNums = label => (String(label || '').match(/\d+/g) || []).map(Number);
+function pkgFam(name){
+  const n = String(name || '').toUpperCase();
+  if (/BGA/.test(n)) return 'BGA';
+  if (/LGA/.test(n)) return 'LGA';
+  if (/WLCSP/.test(n)) return 'CSP';
+  if (/QFN|QFPN/.test(n)) return 'QFN';
+  if (/QFP/.test(n)) return 'QFP';
+  if (/TSSOP/.test(n)) return 'TSSOP';
+  if (/SOP|SO8/.test(n)) return 'SOP';
+  return n;
+}
+function tempRange(label){
+  const m = String(label || '').replace(/−/g,'-').match(/(-?\d+)\D+?(\d+)/);
+  return m ? [parseInt(m[1],10), parseInt(m[2],10)] : null;
+}
+const coreShort = c => { const m = String(c || '').match(/M(\d+)(\+?)/); return m ? 'M' + m[1] + m[2] : ''; };
+function specOf(vendor, r){
+  const d = DATA[vendor], f = r.fields || {};
+  return {
+    vendor, series: r.series, core: r.core, coreKind: r.coreKind,
+    pinsLabel: f.pin ? d.PINS[f.pin] : null, pins: f.pin ? pinNums(d.PINS[f.pin]) : [],
+    flashLabel: f.flash ? d.FLASH[f.flash] : null, flash: f.flash ? flashKB(d.FLASH[f.flash]) : null,
+    pkgLabel: f.pkg ? d.PKG[f.pkg][0] : null, pkgFam: f.pkg ? pkgFam(d.PKG[f.pkg][0]) : null,
+    tempLabel: f.temp ? d.TEMP[f.temp][0] : null, temp: f.temp ? tempRange(d.TEMP[f.temp][0]) : null
+  };
+}
+function analyze(code){
+  const v = detectVendor(code);
+  if (!v) return {error:'No reconozco el fabricante. El código debe empezar con STM32, GD32, AT32, APM32, CH32, MM32 o FCM32.'};
+  const r = withMode(v, () => parse(code));
+  if (!r.complete || r.partial) return {error:'El código ' + VEND[v].name + ' está incompleto o no se puede decodificar por completo. Revisa que incluya pines, Flash, encapsulado y temperatura.', vendor:v};
+  return {vendor:v, r, spec: withMode(v, () => specOf(v, r)), code: VEND[v].prefix + cleanRaw(code, VEND[v].prefix)};
+}
+function compareSpecs(A, B){
+  const out = [];
+  const add = (k, st, text) => out.push({k, st, text});
+  // Núcleo
+  if (A.coreKind && B.coreKind && A.coreKind !== B.coreKind) add('core','bad', (A.coreKind === 'riscv' ? A.vendor : B.vendor) + ' usa RISC-V y el otro usa Arm. El firmware no es portable sin cambios de fondo.');
+  else if (A.core && B.core) {
+    const a = coreShort(A.core), b = coreShort(B.core);
+    if (a && b && a !== b) add('core','warn','Núcleos distintos (' + a + ' y ' + b + '): hay que recompilar y revisar el código dependiente del núcleo.');
+    else if (a && b) add('core','ok','Mismo tipo de núcleo (' + a + ').');
+    else add('core','unk','No pude comparar los núcleos.');
+  } else add('core','unk','Falta el dato del núcleo en una de las series.');
+  // Pines
+  if (A.pins.length && B.pins.length) {
+    if (A.pins.some(n => B.pins.includes(n))) add('pins','ok','Mismo número de pines (' + A.pinsLabel + ').');
+    else add('pins','bad','Distinto número de pines (' + A.pinsLabel + ' y ' + B.pinsLabel + '): no caben en el mismo footprint.');
+  } else add('pins','unk','Falta el dato de pines.');
+  // Encapsulado
+  if (A.pkgFam && B.pkgFam) {
+    if (A.pkgFam === B.pkgFam) add('pkg','ok','Misma familia de encapsulado (' + A.pkgFam + ').');
+    else add('pkg','bad','Encapsulados distintos (' + A.pkgLabel + ' y ' + B.pkgLabel + ').');
+  } else add('pkg','unk','Falta el dato de encapsulado.');
+  // Flash
+  if (A.flash != null && B.flash != null) {
+    if (B.flash === A.flash) add('flash','ok','Misma Flash (' + A.flashLabel + ').');
+    else if (B.flash > A.flash) add('flash','ok','La alternativa tiene más Flash (' + B.flashLabel + ' frente a ' + A.flashLabel + ').');
+    else add('flash','bad','La alternativa tiene menos Flash (' + B.flashLabel + ' frente a ' + A.flashLabel + ').');
+  } else add('flash','unk','Falta el dato de Flash.');
+  // Temperatura
+  if (A.temp && B.temp) {
+    if (B.temp[0] <= A.temp[0] && B.temp[1] >= A.temp[1]) add('temp','ok','La alternativa cubre el rango de la referencia (' + B.tempLabel + ').');
+    else add('temp','warn','El rango de la alternativa (' + B.tempLabel + ') no cubre el de la referencia (' + A.tempLabel + ').');
+  } else add('temp','unk','Falta el dato de temperatura.');
+  return out;
+}
+function suggestCode(cur, otherVendor, otherSeries){
+  const f = cur.r.fields; if (!f || !f.pin || !f.flash || !f.pkg || !f.temp) return '';
+  const code = VEND[otherVendor].prefix + otherSeries + f.pin + f.flash + f.pkg + f.temp;
+  const r = withMode(otherVendor, () => parse(code));
+  return (r.complete && !r.partial && !r.unknown.length) ? code : '';
+}
+
+/* =================== INTERFAZ =================== */
+const DEFAULT = {stm32:'STM32G071CBT3TR', gd32:'GD32F103C8T6', at32:'AT32F413CBT7', apm32:'APM32F103C8T6', ch32:'CH32F103C8T6', mm32:'MM32F103C8T6', fcm32:'FCM32F103C8T6'};
+const EXAMPLES = {
+  stm32:['STM32G071CBT3','STM32G071C8U3TR','STM32G071G8U6N','STM32L476RGT6P','STM32G070KBT6'],
+  gd32:['GD32F103C8T6','GD32F303CCT6','GD32F150G8U6TR','GD32F407ZGT6','GD32E103R8T6','GD32VF103CBT6'],
+  at32:['AT32F413CBT7','AT32F403ACGU7','AT32F421G8U7','AT32F435RGT7','AT32F407VGT7'],
+  apm32:['APM32F103C8T6','APM32F103RCT6','APM32F407VGT6','APM32E103CCU6'],
+  ch32:['CH32F103C8T6','CH32F103R8T6','CH32V103C8T6','CH32V307VCT6','CH32V003F4P6'],
+  mm32:['MM32F103C8T6','MM32F103CBT6','MM32F103RCT6','MM32F103VET6'],
+  fcm32:['FCM32F103C8T6','FCM32F103CBT6','FCM32F103RBT6','FCM32F103VBT6']
+};
+const fid = () => ({fam: mode === 'stm32' ? 'bFam' : 'bFamT', sub:'bSub', pin:'bPin', flash:'bFlash', pkg:'bPkg', temp:'bTemp', opt:'bOpt', pack:'bPack'});
+function fillSelect(id, items){ $('#'+id).innerHTML = items.map(i=>`<option value="${esc(i[0])}">${esc(i[1])}</option>`).join(''); }
+function fillSubSel(){
+  const fam = $('#bFam').value, list = SUBS[fam] || [];
+  $('#bSubSel').innerHTML = '<option value="">Elegir de la lista…</option>' + list.map(c => { const sub = c.slice(fam.length); return `<option value="${esc(sub)}">${esc(subLabel(fam, c, sub))}</option>`; }).join('');
+}
+function syncSels(){
+  if (mode === 'stm32') { const sel = $('#bSubSel'), v = $('#bSub').value.toUpperCase(); sel.value = [...sel.options].some(o => o.value === v) ? v : ''; }
+  else { const sel = $('#bFamSel'), v = $('#bFamT').value.toUpperCase(); sel.value = [...sel.options].some(o => o.value === v) ? v : ''; }
+}
+function refreshSubs(){
+  if (mode === 'stm32') fillSubSel();
+  syncSels();
+  $('#subNote').textContent = (mode === 'stm32' && $('#bFam').value.startsWith('MP')) ? 'Los STM32MP usan otro esquema de nomenclatura. Esta página decodifica solo hasta la subserie.' : COPY[mode].subNote;
+}
+function fillBuilder(){
+  const d = D();
+  if (mode === 'stm32') { fillSelect('bFam', FAM.map(f=>[f[0], f[0] + ' · ' + f[1]])); fillSubSel(); }
+  else $('#bFamSel').innerHTML = '<option value="">Elegir de la lista…</option>' + SER[mode].map(g => `<optgroup label="${esc(g[0])}">${g[1].map(c => `<option value="${c}">${c}</option>`).join('')}</optgroup>`).join('');
+  fillSelect('bPin', d.PINORDER.map(c=>[c, c + ' · ' + d.PINS[c] + ' pines']));
+  fillSelect('bFlash', d.FLASHORDER.map(c=>[c, c + ' · ' + d.FLASH[c]]));
+  fillSelect('bPkg', d.PKGORDER.map(c=>[c, c + ' · ' + d.PKG[c][0]]));
+  fillSelect('bTemp', d.TEMPORDER.map(c=>[c, c + ' · ' + d.TEMP[c][0]]));
+  fillSelect('bOpt', [['','Ninguna']].concat(d.OPTORDER.map(c=>[c, c + ' · ' + d.OPT[c][0]])));
+  fillSelect('bPack', d.PACK.map(p=>[p[0], p[0] ? p[0] + ' · ' + p[1] : p[1]]));
+}
+function compose(){
+  const v = id => $('#' + id).value, pre = VEND[mode].prefix;
+  if (mode !== 'stm32') return pre + v('bFamT').toUpperCase() + v('bPin') + v('bFlash') + v('bPkg') + v('bTemp') + v('bOpt') + v('bPack');
+  if (v('bFam').startsWith('MP')) return pre + v('bFam') + v('bSub').toUpperCase();
+  return pre + v('bFam') + v('bSub').toUpperCase() + v('bPin') + v('bFlash') + v('bPkg') + v('bTemp') + v('bOpt') + v('bPack');
+}
+function setBuilder(f){
+  const ids = fid();
+  for (const k in ids) {
+    const el = $('#' + ids[k]);
+    if (f[k] === undefined) continue;
+    if (el.tagName === 'INPUT' || [...el.options].some(o => o.value === f[k])) el.value = f[k];
+  }
+  $('#bOut').textContent = compose();
+  refreshSubs();
+}
+
+function summaryOf(r){
+  const f = r.fields; if (!f) return [];
+  const d = D(), out = [];
+  if (r.core) out.push(['Núcleo', r.core]);
+  if (r.partial) return out;
+  if (f.pin && d.PINS[f.pin]) out.push(['Pines', d.PINS[f.pin]]);
+  if (f.flash && d.FLASH[f.flash]) out.push(['Flash', d.FLASH[f.flash]]);
+  if (f.pkg && d.PKG[f.pkg]) out.push(['Encapsulado', d.PKG[f.pkg][0]]);
+  if (f.temp && d.TEMP[f.temp]) out.push(['Temperatura', d.TEMP[f.temp][0]]);
+  const pk = d.PACK.find(p => p[0] === f.pack);
+  out.push(['Empaque', pk ? pk[1] : 'Sin dato']);
+  return out;
+}
+function currentCode(){ const pre = VEND[mode].prefix; return pre + cleanRaw($('#pnInput').value, pre); }
+function renderEquivs(r){
+  const ul = $('#equivs');
+  if (!r.series || !(r.complete)) { ul.innerHTML = '<li class="eq-empty">Completa el código para ver equivalentes.</li>'; return; }
+  const list = edgesFor(mode, r.series);
+  if (!list.length) { ul.innerHTML = '<li class="eq-empty">No hay equivalentes registrados para la serie ' + esc(VEND[mode].name + ' ' + r.series) + ' en las fuentes de esta página.</li>'; return; }
+  const cur = {r};
+  ul.innerHTML = list.map(x => {
+    const o = x.other, L = LVL[x.e[4]], sug = r.fields ? suggestCode(cur, o.vendor, o.series) : '', src = U[x.e[6]];
+    return `<li><div class="eqhead"><b>${esc(VEND[o.vendor].name + ' ' + o.series)}</b><span class="lvl ${L[1]}">${esc(L[0])}</span></div><p>${esc(x.e[5])}</p><div class="eqact">${sug ? `<button type="button" class="use" data-cmpa="${esc(currentCode())}" data-cmpb="${esc(sug)}">Comparar con ${esc(sug)}</button>` : ''}<a href="${esc(src[1])}" target="_blank" rel="noopener">${esc(src[0])}</a></div></li>`;
+  }).join('');
+}
+function render(){
+  const r = parse($('#pnInput').value);
+  $('#pn').innerHTML = r.segs.map((g,i)=>`<button type="button" class="blk ${g.st}" data-i="${i}" style="--c:var(--s${i+1})"><span class="code">${esc(g.code || '?')}</span><span class="lab">${esc(g.label)}</span></button>`).join('');
+  $('#explain').innerHTML = r.segs.map((g,i)=>`<li class="${g.st}" data-i="${i}" style="--c:var(--s${i+1})"><div class="rowhead"><span class="chip">${esc(g.code || '?')}</span><span class="rl">${esc(g.label)}</span><strong>${esc(g.title)}</strong></div>${g.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</li>`).join('');
+  $('#summary').innerHTML = r.complete ? summaryOf(r).map(x => `<div class="sum"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('') : '';
+  const st = $('#status');
+  if (r.complete && r.partial) { st.className = 'status'; st.textContent = 'Decodificado hasta la serie. Las letras finales de este código no están en las tablas de esta página.'; }
+  else if (r.complete && r.unknown.length) { st.className = 'status warn'; st.textContent = 'Código decodificado, pero estos bloques no están en la tabla: ' + r.unknown.join(', ') + '. Confírmalos en el datasheet.'; }
+  else if (r.complete) { st.className = 'status'; st.textContent = 'Código completo: ' + r.segs.map(g=>g.code === '∅' ? '' : g.code).join(''); }
+  else { st.className = 'status err'; st.textContent = r.error; }
+  $('#warns').innerHTML = r.warns.length ? r.warns.map(w=>`<li class="${w[0]}">${w[1]}</li>`).join('') : '<li>Completa el código para ver avisos de compra y de diseño.</li>';
+  renderEquivs(r);
+  return r;
+}
+function fromInput(){
+  const raw = $('#pnInput').value;
+  const det = detectVendor(raw);
+  if (det && det !== mode) { setMode(det, raw.toUpperCase()); return; }
+  const r = render(); if (r.fields) setBuilder(r.fields); else $('#bOut').textContent = compose();
+  if (r.complete && r.unknown.length) $('#bOut').textContent = currentCode();
+}
+function fromBuilder(){ $('#pnInput').value = compose(); render(); $('#bOut').textContent = compose(); refreshSubs(); }
+
+['bFam','bPin','bFlash','bPkg','bTemp','bOpt','bPack'].forEach(id => $('#' + id).addEventListener('change', fromBuilder));
+['bSub','bFamT'].forEach(id => $('#' + id).addEventListener('input', fromBuilder));
+$('#pnInput').addEventListener('input', fromInput);
+$('#bSubSel').addEventListener('change', e => { if (!e.target.value) return; $('#bSub').value = e.target.value; fromBuilder(); });
+$('#bFamSel').addEventListener('change', e => { if (!e.target.value) return; $('#bFamT').value = e.target.value; fromBuilder(); });
+
+$('#examples').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (!b) return; $('#pnInput').value = b.dataset.ex; fromInput(); });
+function drawExamples(){
+  $('#examples').innerHTML = '<span class="lead">Ejemplos:</span>' + EXAMPLES[mode].map(e=>`<button type="button" class="chip-btn" data-ex="${e}">${e}</button>`).join('');
+}
+
+['#pn','#explain'].forEach(sel => {
+  const root = $(sel);
+  const set = (e, on) => { const t = e.target.closest('[data-i]'); if (!t) return; document.querySelectorAll('[data-i="' + t.dataset.i + '"]').forEach(n => n.classList.toggle('hl', on)); };
+  root.addEventListener('mouseover', e => set(e, true));
+  root.addEventListener('mouseout', e => set(e, false));
+  root.addEventListener('focusin', e => set(e, true));
+  root.addEventListener('focusout', e => set(e, false));
+});
+
+$('#resetBtn').addEventListener('click', () => { $('#pnInput').value = DEFAULT[mode]; fromInput(); });
+$('#copyBtn').addEventListener('click', async () => {
+  const v = currentCode(), st = $('#status');
+  try { await navigator.clipboard.writeText(v); st.className = 'status'; st.textContent = 'Copiado: ' + v; }
+  catch (err) { $('#pnInput').select(); st.className = 'status'; st.textContent = 'No pude copiar automáticamente. El código está seleccionado: usa Ctrl+C.'; }
+});
+
+/* =================== COMPARADOR =================== */
+const CMP_PAIRS = [
+  ['STM32F103C8T6','GD32F103C8T6'],
+  ['STM32F103C8T6','CH32V103C8T6'],
+  ['STM32F103C8T6','AT32F413C8T7'],
+  ['STM32F030C8T6','AT32F421C8T7'],
+  ['GD32E230C8T6','AT32F421C8T7'],
+  ['AT32F403ACGT7','AT32F435CGT7'],
+  ['STM32F103CBT6','GD32F103C8T6']
+];
+const CK_LABEL = {core:'Núcleo', pins:'Pines', pkg:'Encapsulado', flash:'Flash', temp:'Temperatura'};
+const ST_LABEL = {ok:['Coincide','good'], warn:['Revisar','warn'], bad:['No coincide','bad'], unk:['Sin dato','mute']};
+function renderCompare(){
+  const a = analyze($('#cmpA').value), b = analyze($('#cmpB').value), out = $('#cmpOut');
+  if (a.error || b.error) {
+    out.innerHTML = `<div class="verdict mute"><b>No se puede comparar todavía</b><span>${esc(a.error ? 'Referencia: ' + a.error : 'Alternativa: ' + b.error)}</span></div>`;
+    return;
+  }
+  const checks = compareSpecs(a.spec, b.spec);
+  const direct = edgeBetween(a.spec, b.spec);
+  const refs = direct ? [] : commonRefs(a.spec, b.spec);
+  const anyBad = checks.some(c => c.st === 'bad'), anyWarn = checks.some(c => c.st === 'warn');
+  let cls, title, sub;
+  const lvl = direct ? direct[4] : null;
+  if (anyBad) { cls = 'bad'; title = 'No son equivalentes'; sub = 'Al menos un atributo básico no coincide. Revisa las filas marcadas.'; }
+  else if (lvl === 'core') { cls = 'bad'; title = 'No son equivalentes en firmware'; sub = 'Comparten footprint, pero el núcleo es distinto.'; }
+  else if (lvl === 'pin') { cls = 'warn'; title = 'Mismo footprint, firmware distinto'; sub = 'Los pines coinciden, pero el fabricante advierte que no son compatibles.'; }
+  else if (lvl === 'doc') { cls = anyWarn ? 'warn' : 'good'; title = 'Equivalentes según el fabricante' + (anyWarn ? ', con diferencias' : ''); sub = 'Hay una guía de migración que los relaciona.'; }
+  else if (lvl === 'ter') { cls = 'warn'; title = 'Equivalentes según terceros' + (anyWarn ? ', con diferencias' : ''); sub = 'Solo hay fuentes no oficiales. Verifica en los datasheets.'; }
+  else { cls = 'warn'; title = anyWarn ? 'Atributos básicos parecidos, con diferencias y sin relación documentada' : 'Coinciden los atributos, sin relación documentada'; sub = 'No encontré una fuente que relacione estas dos series.'; }
+  const rows = [['Fabricante y serie', VEND[a.vendor].name + ' ' + a.spec.series, VEND[b.vendor].name + ' ' + b.spec.series, null],
+    ['Núcleo', a.spec.core || '—', b.spec.core || '—', 'core'],
+    ['Pines', a.spec.pinsLabel || '—', b.spec.pinsLabel || '—', 'pins'],
+    ['Flash', a.spec.flashLabel || '—', b.spec.flashLabel || '—', 'flash'],
+    ['Encapsulado', a.spec.pkgLabel || '—', b.spec.pkgLabel || '—', 'pkg'],
+    ['Temperatura', a.spec.tempLabel || '—', b.spec.tempLabel || '—', 'temp']];
+  const byKey = Object.fromEntries(checks.map(c => [c.k, c]));
+  let rel = '';
+  if (direct) {
+    const L = LVL[direct[4]], src = U[direct[6]];
+    rel = `<div class="rel"><div class="eqhead"><b>Relación entre ${esc(VEND[direct[0]].name + ' ' + direct[1])} y ${esc(VEND[direct[2]].name + ' ' + direct[3])}</b><span class="lvl ${L[1]}">${esc(L[0])}</span></div><p>${esc(direct[5])}</p><a href="${esc(src[1])}" target="_blank" rel="noopener">${esc(src[0])}</a></div>`;
+  } else if (refs.length) {
+    rel = `<div class="rel"><div class="eqhead"><b>Relación indirecta</b><span class="lvl mute">Sin evidencia directa</span></div><p>Ambas series se presentan como alternativas de STM32 ${esc(refs.map(x => x.ref).join(', '))}, pero no hay una fuente que documente la compatibilidad directa entre ellas. Que dos chips sean equivalentes de un tercero no los hace equivalentes entre sí.</p></div>`;
+  } else {
+    rel = `<div class="rel"><div class="eqhead"><b>Sin relación registrada</b><span class="lvl mute">Sin fuente</span></div><p>Ninguna de las fuentes consultadas relaciona ${esc(VEND[a.vendor].name + ' ' + a.spec.series)} con ${esc(VEND[b.vendor].name + ' ' + b.spec.series)}.</p></div>`;
+  }
+  out.innerHTML = `<div class="verdict ${cls}" role="status"><b>${esc(title)}</b><span>${esc(sub)}</span></div>
+    <div class="scroll short"><table><thead><tr><th>Atributo</th><th>${esc(a.code)}</th><th>${esc(b.code)}</th><th>Resultado</th></tr></thead><tbody>${rows.map(r => {
+      const c = r[3] ? byKey[r[3]] : null, S = c ? ST_LABEL[c.st] : null;
+      return `<tr><td class="k">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${S ? `<span class="lvl ${S[1]}">${S[0]}</span>` : ''}</td></tr>`;
+    }).join('')}</tbody></table></div>
+    <ul class="checks">${checks.map(c => `<li class="${ST_LABEL[c.st][1]}"><b>${CK_LABEL[c.k]}:</b> ${esc(c.text)}</li>`).join('')}</ul>
+    ${rel}
+    <p class="note">Coincidir en número de pines y encapsulado no garantiza que el pinout, la alimentación ni los periféricos sean iguales. Compara los datasheets de ambos antes de sustituir un chip por otro.</p>`;
+}
+function drawCmpExamples(){
+  $('#cmpEx').innerHTML = '<span class="lead">Pares de ejemplo:</span>' + CMP_PAIRS.map((p,i) => `<button type="button" class="chip-btn" data-pair="${i}">${p[0]} y ${p[1]}</button>`).join('');
+}
+$('#cmpEx').addEventListener('click', e => { const b = e.target.closest('[data-pair]'); if (!b) return; const p = CMP_PAIRS[+b.dataset.pair]; $('#cmpA').value = p[0]; $('#cmpB').value = p[1]; renderCompare(); });
+['cmpA','cmpB'].forEach(id => $('#' + id).addEventListener('input', renderCompare));
+$('#equivs').addEventListener('click', e => {
+  const b = e.target.closest('[data-cmpb]'); if (!b) return;
+  $('#cmpA').value = b.dataset.cmpa; $('#cmpB').value = b.dataset.cmpb; renderCompare();
+  $('#cmpPanel').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* =================== TABLAS DE REFERENCIA =================== */
+const TABS = [['fam','Familias'],['pin','Pines'],['flash','Flash'],['pkg','Encapsulado'],['temp','Temperatura'],['suf','Sufijos'],['eq','Equivalencias'],['cmp','STM32 vs GD32']];
+let tab = 'fam', famCat = -1, famQ = '', eqQ = '';
+const useBtn = (field, val) => val === null ? '' : `<button type="button" class="use" data-field="${field}" data-val="${esc(val)}">Usar</button>`;
+const tbl = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="k"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+function famRows(){
+  const q = famQ.toLowerCase();
+  if (mode !== 'stm32') {
+    return FAMS[mode].filter(g => !q || (g[0] + ' ' + g[2] + ' ' + g[3]).toLowerCase().includes(q))
+      .map(g => [esc(g[0]), esc(g[2]), esc(g[3]), g[1] ? useBtn('fam', g[1]) : '']);
+  }
+  return FAM.filter(f => (famCat < 0 || f[2] === famCat) && (!q || (f[0] + ' ' + f[1] + ' ' + f[3] + ' ' + CATS[f[2]] + ' ' + (SUBS[f[0]] || []).join(' ')).toLowerCase().includes(q)))
+    .map(f => [esc(f[0]), esc(f[1]), esc(CATS[f[2]]), esc(f[3]), esc((SUBS[f[0]] || []).join(', ')), useBtn('fam', f[0])]);
+}
+function drawFam(){
+  $('#famBody').innerHTML = mode !== 'stm32' ? tbl(['Serie','Núcleo','Notas',''], famRows()) : tbl(['Familia','Núcleo','Categoría','Propósito','Subseries conocidas',''], famRows());
+}
+const CMP = [
+  ['Estructura','STM32 + familia (letra y dígito) + subserie de 2 caracteres + pines + Flash + encapsulado + temperatura + opciones','GD32 + familia y serie de 4 caracteres (5 en RISC-V, ej. VF103) + pines + Flash + encapsulado + temperatura + opción + empaque'],
+  ['240 pines','X','Y'],
+  ['44 / 63 / 90 pines','S / U / O','No aparecen en la lista de GD32'],
+  ['40 / 56 pines','No aparecen en la guía de STM32','H / P'],
+  ['4 MB de Flash','J','M indica 4096 KB (GD32F5xx y VW553). K indica 3072 KB'],
+  ['96 KB, 192 KB, 1.5 MB de Flash','A, Z, H','No aparecen en la lista de GD32'],
+  ['Encapsulado QFN','U (UFQFPN / VFQFPN)','U (paso 0.5 mm), Q (0.4 mm) y O (0.35 mm)'],
+  ['Encapsulado BGA','H (TFBGA / LFBGA), I (UFBGA), K y Q (especiales)','H, J y K'],
+  ['Letra P en el encapsulado','TSSOP','TSSOP'],
+  ['Letra P como sufijo final','SMPS integrado (afecta la PCB)','Pin VREFP, listado solo para GD32L235'],
+  ['Temperatura','6, 7, 3 y 8 (especial)','6, 7 y 3'],
+  ['Empaque','Vacío = bandeja o tubo, TR = cinta y carrete','Vacío = bandeja, TR = cinta y carrete']
+];
+function drawPanel(){
+  const P = $('#panel'), d = D();
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === tab));
+  if (tab === 'fam') {
+    const cat = mode === 'stm32' ? `<select id="famCat" style="max-width:260px" aria-label="Categoría"><option value="-1">Todas las categorías</option>${CATS.map((c,i)=>`<option value="${i}"${i===famCat?' selected':''}>${c}</option>`).join('')}</select>` : '';
+    P.innerHTML = `<div class="filters"><label class="field-label" for="famQ" style="margin:0">Buscar</label><input type="search" id="famQ" placeholder="${mode === 'stm32' ? 'G0, G071, LoRa, Cortex-M33…' : 'F103, RISC-V, Cortex-M4…'}" value="${esc(famQ)}">${cat}</div><div id="famBody"></div>`;
+    drawFam();
+    $('#famQ').addEventListener('input', e => { famQ = e.target.value; drawFam(); });
+    if (mode === 'stm32') $('#famCat').addEventListener('change', e => { famCat = +e.target.value; drawFam(); });
+  }
+  else if (tab === 'pin') P.innerHTML = tbl(['Letra','Pines',''], d.PINORDER.map(c=>[c, d.PINS[c], useBtn('pin', c)]));
+  else if (tab === 'flash') P.innerHTML = tbl(['Carácter','Flash','Nota',''], d.FLASHORDER.map(c=>[c, esc(d.FLASH[c]), esc(d.FLASHNOTE[c]||''), useBtn('flash', c)]));
+  else if (tab === 'pkg') P.innerHTML = tbl(['Letra','Encapsulado','Características',''], d.PKGORDER.map(c=>[c, esc(d.PKG[c][0] + ' · ' + d.PKG[c][1]), esc(d.PKG[c][2]), useBtn('pkg', c)]));
+  else if (tab === 'temp') P.innerHTML = tbl(['Dígito','Rango (T<sub>A</sub>)','Uso recomendado',''], d.TEMPORDER.map(c=>[c, esc(d.TEMP[c][0]), esc(d.TEMP[c][1] + '. ' + d.TEMP[c][2]), useBtn('temp', c)]));
+  else if (tab === 'suf') {
+    const rows = [], seen = new Set();
+    d.OPTORDER.forEach(c => {
+      const o = d.OPT[c];
+      if (o === REV) { if (seen.has('rev')) return; seen.add('rev'); rows.push(['E / A / B / X / Y', esc(o[0]), esc(o[1]), 'No', useBtn('opt','E')]); }
+      else rows.push([c, esc(o[0]), esc(o[1]), o[2] ? 'Sí' : 'Según la serie', useBtn('opt', c)]);
+    });
+    d.PACK.forEach(p => rows.push([p[0] || '(vacío)', esc(p[1]), p[0] === 'TR' ? 'Para máquinas SMT pick &amp; place. No cambia la arquitectura ni los pines.' : 'Forma de entrega de fábrica.', 'No', useBtn('pack', p[0])]));
+    if (mode === 'stm32') rows.push(['xxx (D01, E23)', 'Código personalizado', 'Firmware del cliente o requisito de empaque específico.', 'No', '']);
+    if (!d.OPTORDER.length && d.PACK.length < 2) rows.length = 0;
+    P.innerHTML = rows.length ? tbl(['Sufijo','Tipo','Qué implica','¿Afecta la PCB?',''], rows) : '<p class="note">No encontré una tabla pública de sufijos para ' + esc(VEND[mode].name) + '. Revisa "Ordering information" en el datasheet de tu serie.</p>';
+  }
+  else if (tab === 'eq') {
+    P.innerHTML = `<div class="filters"><label class="field-label" for="eqQ" style="margin:0">Buscar</label><input type="search" id="eqQ" placeholder="F103, AT32, documentado…" value="${esc(eqQ)}"></div><p class="note" style="margin:0 0 10px">Cada fila dice qué afirma una fuente. Ninguna fila garantiza compatibilidad: verifica siempre los datasheets.</p><div id="eqBody"></div>`;
+    drawEq();
+    $('#eqQ').addEventListener('input', e => { eqQ = e.target.value; drawEq(); });
+  }
+  else P.innerHTML = tbl(['Aspecto','STM32','GD32'], CMP.map(r => [esc(r[0]), esc(r[1]), esc(r[2])]));
+}
+function drawEq(){
+  const q = eqQ.toLowerCase();
+  const rows = EDGES.filter(e => { const L = LVL[e[4]][0]; return !q || (VEND[e[0]].name + ' ' + e[1] + ' ' + VEND[e[2]].name + ' ' + e[3] + ' ' + L + ' ' + e[5]).toLowerCase().includes(q); })
+    .map(e => { const L = LVL[e[4]], s = U[e[6]]; return [esc(VEND[e[0]].name + ' ' + e[1]), esc(VEND[e[2]].name + ' ' + e[3]), `<span class="lvl ${L[1]}">${esc(L[0])}</span>`, esc(e[5]), `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`]; });
+  $('#eqBody').innerHTML = tbl(['Serie A','Serie B','Nivel','Qué dice la fuente','Fuente'], rows);
+}
+function drawTabs(){
+  $('#tabs').innerHTML = TABS.map(t=>`<button type="button" role="tab" class="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('');
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.tab; drawPanel(); });
+$('#panel').addEventListener('click', e => {
+  const b = e.target.closest('.use'); if (!b) return;
+  const el = $('#' + fid()[b.dataset.field]); if (!el) return;
+  el.value = b.dataset.val; fromBuilder();
+});
+
+/* =================== MODO =================== */
+const COPY = {
+  stm32: {
+    subNote: 'Las subseries listadas son de referencia y no cubren todo el catálogo de ST. Si la tuya no aparece, escríbela en el recuadro de 2 caracteres.',
+    sub: 'Escribe un número de parte para decodificarlo, o arma uno bloque por bloque. Basado en la Guía Completa de Nomenclatura de Microcontroladores STM32. Cambia de fabricante arriba para comparar equivalentes.',
+    note: 'La letra "x" en una hoja de datos (por ejemplo STM32G071xB) agrupa varias variantes que comparten silicio. No es un componente que se pueda comprar.',
+    tips: [
+      '<b>Sufijo TR:</b> revisa la cantidad mínima de pedido. Los mayoristas venden carretes completos, de 1,500 a 3,000 piezas. Para prototipos busca la versión sin TR o cinta cortada.',
+      '<b>Variantes N, P y Q:</b> no asumas el mismo footprint. Cambian pines o piden componentes externos, como el inductor del SMPS.',
+      '<b>Encapsulado y temperatura:</b> para prototipos conviene LQFP (T) con temperatura 3 o 7, porque se inspecciona a simple vista.',
+      '<b>Hoja de datos:</b> antes de cerrar la BOM, confirma el código en la sección "Ordering Information" del datasheet oficial.'
+    ],
+    foot: 'Fuente: guía de nomenclatura STM32 compartida por el usuario. Las reglas de subserie por nivel (3, 5, 7, B) están descritas en la guía para G0; en otras familias consulta el datasheet.'
+  },
+  gd32: {
+    subNote: 'La lista de series es de referencia y puede no incluir las más recientes. Si la tuya no aparece, escríbela en el recuadro.',
+    sub: 'Decodifica un número de parte GD32 de GigaDevice o arma uno bloque por bloque. Escribir un código de otro fabricante cambia de modo solo.',
+    note: 'Los datasheets de GD32 usan "xx" (por ejemplo GD32F150xx) para agrupar las variantes de una misma serie.',
+    tips: [
+      '<b>Sufijo TR:</b> revisa la cantidad mínima de pedido. Para pocas unidades busca la versión sin TR o cinta cortada.',
+      '<b>No asumas equivalencia con STM32:</b> varias letras cambian de significado, por ejemplo 240 pines es X en STM32 y Y en GD32. Mira la pestaña "STM32 vs GD32".',
+      '<b>Temperatura:</b> el dígito 6 (−40 a +85 °C) es el más común. Si el equipo va en un gabinete caliente, busca 7 o 3.',
+      '<b>Hoja de datos:</b> confirma el código en "Ordering information" del datasheet de tu serie.'
+    ],
+    foot: 'Fuente de GD32: tabla de descripción de números de parte del catálogo de programadores Elnec (los autores la presentan como guía orientativa), tablas de ordering de datasheets GD32F150 y GD32F303, y la guía de selección de GigaDevice. La lista de familias puede no incluir series recientes.'
+  },
+  at32: {
+    subNote: 'La lista de series es de referencia. Si la tuya no aparece, escríbela en el recuadro.',
+    sub: 'Decodifica un número de parte AT32 de Artery. Las letras de Flash, encapsulado y temperatura se parecen a las de ST, pero la tabla de AT32 es más corta.',
+    note: 'Los datasheets de Artery usan "xx" (por ejemplo AT32F413xx). Artery publica guías de migración desde STM32 y GD32 en su sitio.',
+    tips: [
+      '<b>Temperatura:</b> el dígito 7 (−40 a +105 °C) es el que publica el AT32F403A. No esperes un 6 como en STM32.',
+      '<b>Serie F435 y F437:</b> comparten pines con F403A y F407, pero Artery dice que no son compatibles entre sí.',
+      '<b>Reemplazo de STM32F103:</b> las fuentes lo presentan como reemplazo directo, no como clon exacto. Revisa la guía de migración de Artery.',
+      '<b>Hoja de datos:</b> confirma el código en "Ordering information" del datasheet de tu serie.'
+    ],
+    foot: 'Fuente de AT32: tabla de descripción de números de parte de Elnec (guía orientativa), catálogo y hojas de producto de Artery y sus guías de migración MG00xx. La lista de series puede no incluir las más recientes.'
+  },
+  apm32: {
+    subNote: 'La lista de series es de referencia. Si la tuya no aparece, escríbela en el recuadro.',
+    sub: 'Decodifica un número de parte APM32 de Geehy. Varias series repiten la numeración de STM32, pero eso no implica compatibilidad.',
+    note: 'Los datasheets de Geehy usan "x" (por ejemplo APM32F103xC) para agrupar variantes. La variante con sufijo S incluye SDRAM dentro del encapsulado.',
+    tips: [
+      '<b>Sufijos R y T:</b> en APM32 indican carrete y tubo, no cinta y carrete como el TR de ST.',
+      '<b>Sufijo S:</b> es una variante SiP con SDRAM de 2 MB. Cambia el encapsulado interno.',
+      '<b>Compatibilidad:</b> una prueba publicada del APM32F103 funcionó sin cambios, pero el mismo artículo advierte que la teoría y la práctica pueden diferir.',
+      '<b>Hoja de datos:</b> confirma el código en "Ordering information" del datasheet de tu serie.'
+    ],
+    foot: 'Fuente de APM32: tabla de descripción de números de parte de Elnec (guía orientativa) y el catálogo de dispositivos de Keil. La lista de series puede no incluir las más recientes.'
+  },
+  ch32: {
+    subNote: 'La lista de series es de referencia. Si la tuya no aparece, escríbela en el recuadro.',
+    sub: 'Decodifica un número de parte CH32 de WCH. Ojo: la letra tras CH32 distingue Arm (F) de RISC-V (V y L).',
+    note: 'No encontré una guía oficial de nomenclatura de WCH. Las letras de pines, Flash, encapsulado y temperatura siguen el estilo de ST y se infirieron de números de parte publicados.',
+    tips: [
+      '<b>CH32F y CH32V no son lo mismo:</b> la F es Cortex-M3 y la V es RISC-V. Una V no sustituye a un STM32 sin reescribir el firmware.',
+      '<b>Esquema inferido:</b> la tabla de letras se dedujo de ejemplos como CH32F103C8T6. Confirma cualquier letra rara en el datasheet.',
+      '<b>Prototipos:</b> el LQFP (T) es más fácil de soldar e inspeccionar.',
+      '<b>Hoja de datos:</b> confirma el código en el datasheet de tu serie.'
+    ],
+    foot: 'Fuente de CH32: números de parte publicados por distribuidores, lista de dispositivos de SEGGER, descripción de estructura de MPN de WCH de un tercero y notas de CNX Software. No hay guía oficial en las fuentes consultadas.'
+  },
+  mm32: {
+    subNote: 'La lista de series es de referencia. Si la tuya no aparece, escríbela en el recuadro.',
+    sub: 'Decodifica un número de parte MM32 de MindMotion. Las series SPIN usan otro esquema de sufijos y se decodifican solo hasta la serie.',
+    note: 'No encontré una guía oficial única de nomenclatura de MindMotion. Las letras tras la serie siguen el estilo de ST, inferido de números como MM32F103C8T6. Las series nuevas usan otro esquema de temperatura.',
+    tips: [
+      '<b>Series nuevas:</b> la tabla de Elnec para series como MM32F0020 usa letras de temperatura distintas (blanco = −40 a +85 °C, V = +105 °C, M = +125 °C).',
+      '<b>MM32SPIN:</b> son series de control de motores con sufijos propios.',
+      '<b>Compatibilidad:</b> no encontré una fuente que documente la compatibilidad del MM32F103 con STM32F103.',
+      '<b>Hoja de datos:</b> confirma el código en el datasheet de tu serie.'
+    ],
+    foot: 'Fuente de MM32: números de parte de distribuidores, catálogo de dispositivos de Keil y la tabla de descripción de Elnec para series nuevas (guía orientativa).'
+  },
+  fcm32: {
+    subNote: 'La lista de series es de referencia. Si la tuya no aparece, escríbela en el recuadro.',
+    sub: 'Decodifica un número de parte FCM32 de Flashchip. La documentación del fabricante casi no está en inglés.',
+    note: 'No encontré una guía oficial de nomenclatura de Flashchip. Las letras siguen el estilo de ST, inferido de números como FCM32F103C8T6.',
+    tips: [
+      '<b>No es un clon exacto:</b> el FCM32F103 usa núcleo Cortex-M4 donde el STM32F103 usa M3.',
+      '<b>Oscilador LSI:</b> hay reportes de código que corre en STM32 y GD32 y falla en el LSI de algunos FCM32.',
+      '<b>Documentación:</b> la del fabricante no está en inglés. Planea tiempo extra de migración.',
+      '<b>Hoja de datos:</b> confirma el código en el datasheet de tu serie.'
+    ],
+    foot: 'Fuente de FCM32: números de parte de LCSC y JLCPCB, notas de CNX Software y una nota de comparación de Ampheo. No hay guía oficial en las fuentes consultadas.'
+  }
+};
+function drawSeg(){
+  $('#seg').innerHTML = VORDER.map(k => `<button type="button" id="m${VEND[k].name}" data-mode="${k}" aria-pressed="${k === mode}"><span class="b">${VEND[k].name}</span><span class="s">${VEND[k].maker}</span></button>`).join('');
+}
+function setMode(m, value){
+  mode = m;
+  document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('#wFam').hidden = m !== 'stm32'; $('#wSub').hidden = m !== 'stm32'; $('#wFamT').hidden = m === 'stm32';
+  fillBuilder(); drawExamples();
+  tab = 'fam'; famCat = -1; famQ = '';
+  drawTabs(); drawPanel();
+  $('#subtitle').textContent = COPY[m].sub;
+  $('#refNote').textContent = COPY[m].note;
+  $('#tips').innerHTML = COPY[m].tips.map(t => `<li>${t}</li>`).join('');
+  $('#foot').textContent = COPY[m].foot;
+  $('#pnInput').value = value || DEFAULT[m];
+  const r = render(); if (r.fields) setBuilder(r.fields); else $('#bOut').textContent = compose();
+  if (r.complete && r.unknown.length) $('#bOut').textContent = currentCode();
+  refreshSubs();
+}
+$('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.mode === mode) return; setMode(b.dataset.mode); });
+
+drawSeg(); drawCmpExamples();
+$('#cmpA').value = CMP_PAIRS[0][0]; $('#cmpB').value = CMP_PAIRS[0][1];
+setMode('stm32');
+renderCompare();
+</script>
+</body>
+</html>
